@@ -143,4 +143,50 @@ describe('TrainView', () => {
     expect(wrapper.find('[data-testid="btn-retry"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="player-exercise-step"]').exists()).toBe(false)
   })
+
+  it('auto-finaliza al entrar si todos los pasos ya están completados', async () => {
+    const steps = [exerciseStep({ status: 'completed' }), restStep({ status: 'completed' })]
+    trainingService.start.mockResolvedValue({ ...startResponse(steps), currentPosition: 1 })
+    trainingService.complete.mockResolvedValue({
+      message: 'Sesión completada correctamente',
+      log: { id: 99, xpEarned: 50 },
+      stepsCompleted: 2,
+      stepsSkipped: 0,
+    })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(trainingService.complete).toHaveBeenCalledWith(42, {
+      durationSeconds: expect.any(Number),
+    })
+    expect(wrapper.find('[data-testid="player-summary"]').exists()).toBe(true)
+  })
+
+  it('muestra reintento cuando finish falla y finaliza al reintentar', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep()]))
+    trainingSessionService.stepAction.mockResolvedValue({
+      message: 'Paso actualizado correctamente',
+      currentPosition: 1,
+      steps: [exerciseStep({ status: 'completed' })],
+    })
+    trainingService.complete.mockRejectedValueOnce(new Error('Network error'))
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="btn-complete"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="btn-finish-retry"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="player-summary"]').exists()).toBe(false)
+
+    trainingService.complete.mockResolvedValue({
+      log: { xpEarned: 50 },
+      stepsCompleted: 1,
+      stepsSkipped: 0,
+    })
+    await wrapper.find('[data-testid="btn-finish-retry"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="player-summary"]').exists()).toBe(true)
+  })
 })

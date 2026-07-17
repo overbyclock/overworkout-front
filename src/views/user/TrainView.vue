@@ -53,6 +53,26 @@
           />
         </template>
 
+        <div
+          v-else-if="store.status === 'active' && !store.currentStep && store.noPendingSteps"
+          class="train-view__state"
+        >
+          <p class="mobile-body" style="text-align: center">
+            Todos los pasos están registrados. Pulsa para cerrar la sesión.
+          </p>
+          <button
+            class="btn-mobile btn-mobile--primary"
+            data-testid="btn-finish-retry"
+            @click="maybeFinish"
+          >
+            Finalizar sesión
+          </button>
+        </div>
+
+        <div v-else-if="store.status === 'finishing'" class="train-view__state">
+          <q-spinner color="primary" size="48px" />
+        </div>
+
         <PlayerSummary
           v-else-if="store.status === 'finished' && store.summary"
           v-bind="store.summary"
@@ -110,6 +130,16 @@ const notifyError = (message) => {
   $q.notify({ type: 'negative', message, position: 'top' })
 }
 
+const maybeFinish = async () => {
+  if (!store.noPendingSteps) return
+
+  try {
+    await store.finish()
+  } catch {
+    notifyError(store.error || 'No se pudo completar la sesión')
+  }
+}
+
 const init = async () => {
   if (!Number.isInteger(sessionId.value) || sessionId.value <= 0) {
     notifyError('Sesión no válida')
@@ -119,6 +149,8 @@ const init = async () => {
 
   try {
     await store.start(sessionId.value)
+    // Una sesión retomada con todos los pasos ya registrados se cierra sola al entrar
+    await maybeFinish()
     await wakeLock.request()
     wakeLock.startWatching()
     if (!elapsedTimer) {
@@ -126,16 +158,6 @@ const init = async () => {
     }
   } catch {
     notifyError(store.error || 'No se pudo iniciar la sesión')
-  }
-}
-
-const maybeFinish = async () => {
-  if (!store.noPendingSteps) return
-
-  try {
-    await store.finish()
-  } catch {
-    notifyError(store.error || 'No se pudo completar la sesión')
   }
 }
 

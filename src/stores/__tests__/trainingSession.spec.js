@@ -180,6 +180,14 @@ describe('TrainingSession Store', () => {
     expect(store.currentPosition).toBe(0)
   })
 
+  it('goBack no hace nada sin sesión activa', async () => {
+    const store = useTrainingSessionStore()
+
+    await store.goBack()
+
+    expect(trainingSessionService.back).not.toHaveBeenCalled()
+  })
+
   it('finish envía durationSeconds y guarda el resumen', async () => {
     trainingService.start.mockResolvedValue(startResponse())
     trainingService.complete.mockResolvedValue({

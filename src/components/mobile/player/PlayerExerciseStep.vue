@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import ProgressRing from '@/components/mobile/ProgressRing.vue'
 import { useCountdown } from '@/composables/useCountdown'
 
@@ -92,11 +92,10 @@ const metaText = computed(() => {
 const { remaining, total, start } = useCountdown({ onDone: () => emit('complete') })
 const elapsed = computed(() => total.value - remaining.value)
 
-onMounted(() => {
-  if (!isRepBased.value) {
-    start(props.step.payload.durationSeconds)
-  }
-})
+// Arranca en setup (no en onMounted) para que el primer render ya muestre el tiempo completo
+if (!isRepBased.value) {
+  start(props.step.payload.durationSeconds)
+}
 
 const formatTime = (seconds) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`

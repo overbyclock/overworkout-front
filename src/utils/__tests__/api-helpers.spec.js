@@ -14,8 +14,11 @@ describe('API Helpers', () => {
         '@context': '/api/contexts/Exercise',
         '@id': '/api/exercises',
         '@type': 'hydra:Collection',
-        'hydra:member': [{ id: 1, name: 'Push Up' }, { id: 2, name: 'Squat' }],
-        'hydra:totalItems': 2
+        'hydra:member': [
+          { id: 1, name: 'Push Up' },
+          { id: 2, name: 'Squat' },
+        ],
+        'hydra:totalItems': 2,
       }
       expect(extractItems(response)).toHaveLength(2)
       expect(extractItems(response)[0].name).toBe('Push Up')
@@ -24,7 +27,7 @@ describe('API Helpers', () => {
     it('extracts from member format', () => {
       const response = {
         member: [{ id: 1, name: 'Item 1' }],
-        totalItems: 1
+        totalItems: 1,
       }
       expect(extractItems(response)).toHaveLength(1)
     })
@@ -48,7 +51,7 @@ describe('API Helpers', () => {
     it('extracts from hydra:totalItems', () => {
       const response = {
         'hydra:member': [1, 2, 3],
-        'hydra:totalItems': 10
+        'hydra:totalItems': 10,
       }
       expect(extractTotalItems(response)).toBe(10)
     })
@@ -56,7 +59,7 @@ describe('API Helpers', () => {
     it('extracts from totalItems', () => {
       const response = {
         member: [1, 2],
-        totalItems: 5
+        totalItems: 5,
       }
       expect(extractTotalItems(response)).toBe(5)
     })
@@ -94,10 +97,29 @@ describe('API Helpers', () => {
     it('extracts from response.data', () => {
       const error = {
         response: {
-          data: { message: 'Server error' }
-        }
+          data: { message: 'Server error' },
+        },
       }
       expect(extractErrorMessage(error)).toBe('Server error')
+    })
+
+    it('extracts from response.data.error key (session backend)', () => {
+      const error = {
+        response: {
+          data: { error: 'La sesión ya está completada.' },
+        },
+      }
+      expect(extractErrorMessage(error)).toBe('La sesión ya está completada.')
+    })
+
+    it('prefers response.data over the generic error.message', () => {
+      const error = {
+        message: 'Request failed with status code 400',
+        response: {
+          data: { error: 'No quedan pasos pendientes' },
+        },
+      }
+      expect(extractErrorMessage(error)).toBe('No quedan pasos pendientes')
     })
 
     it('returns default for null/undefined', () => {

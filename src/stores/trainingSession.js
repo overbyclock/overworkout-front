@@ -77,7 +77,7 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
   const skipCurrentStep = (scope = 'step') => applyStepAction('skip', scope)
 
   const goBack = async () => {
-    if (busy.value) return
+    if (!logId.value || busy.value) return
 
     busy.value = true
     error.value = null
