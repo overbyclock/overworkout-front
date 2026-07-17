@@ -1,0 +1,146 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { setActivePinia, createPinia } from 'pinia'
+import TrainView from '../TrainView.vue'
+import { trainingService } from '@/services/trainings'
+import { trainingSessionService } from '@/services/trainingSession'
+
+const pushMock = vi.fn()
+const backMock = vi.fn()
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ params: { sessionId: '42' } }),
+  useRouter: () => ({ push: pushMock, back: backMock }),
+}))
+
+vi.mock('quasar', () => ({
+  useQuasar: () => ({ notify: vi.fn() }),
+}))
+
+vi.mock('@/services/trainings', () => ({
+  trainingService: {
+    start: vi.fn(),
+    complete: vi.fn(),
+  },
+}))
+
+vi.mock('@/services/trainingSession', () => ({
+  trainingSessionService: {
+    stepAction: vi.fn(),
+    back: vi.fn(),
+  },
+}))
+
+vi.mock('@/services/exercises', () => ({
+  exerciseService: { getById: vi.fn() },
+}))
+
+const exerciseStep = (overrides = {}) => ({
+  id: 1,
+  position: 0,
+  type: 'exercise',
+  status: 'pending',
+  completedAt: null,
+  payload: {
+    exerciseId: 10,
+    exerciseName: 'Wall Push Up',
+    setNumber: 1,
+    totalSets: 2,
+    reps: 10,
+    durationSeconds: null,
+    lapNumber: 1,
+    totalLaps: 1,
+    blockNumber: 1,
+    totalBlocks: 1,
+  },
+  ...overrides,
+})
+
+const restStep = (overrides = {}) => ({
+  id: 2,
+  position: 1,
+  type: 'rest',
+  status: 'pending',
+  completedAt: null,
+  payload: { restSeconds: 60, reason: 'between_sets', nextExerciseName: 'Wall Push Up' },
+  ...overrides,
+})
+
+const startResponse = (steps) => ({
+  message: 'Sesión iniciada correctamente',
+  log: { id: 99, training: { id: 42, name: 'Sesión A' }, xpEarned: 0 },
+  logId: 99,
+  currentPosition: 0,
+  steps,
+})
+
+const mountView = () =>
+  mount(TrainView, {
+    global: {
+      stubs: {
+        'q-icon': { props: ['name'], template: '<span class="q-icon-stub" :data-name="name" />' },
+        'q-spinner': { template: '<span class="q-spinner-stub" />' },
+        'q-drawer': { template: '<div class="q-drawer-stub" />' },
+      },
+    },
+  })
+
+describe('TrainView', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('arranca la sesión y muestra el paso de ejercicio actual', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(trainingService.start).toHaveBeenCalledWith(42)
+    expect(wrapper.find('[data-testid="player-exercise-step"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Wall Push Up')
+  })
+
+  it('muestra el paso de descanso cuando el paso actual es rest', async () => {
+    trainingService.start.mockResolvedValue(startResponse([restStep({ position: 0 })]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="player-rest-step"]').exists()).toBe(true)
+  })
+
+  it('al completar el último paso finaliza y muestra el resumen', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep()]))
+    trainingSessionService.stepAction.mockResolvedValue({
+      message: 'Paso actualizado correctamente',
+      currentPosition: 1,
+      steps: [exerciseStep({ status: 'completed' })],
+    })
+    trainingService.complete.mockResolvedValue({
+      message: 'Sesión completada correctamente',
+      log: { id: 99, xpEarned: 50 },
+      stepsCompleted: 1,
+      stepsSkipped: 0,
+    })
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="btn-complete"]').trigger('click')
+    await flushPromises()
+
+    expect(trainingService.complete).toHaveBeenCalledWith(42, {
+      durationSeconds: expect.any(Number),
+    })
+    expect(wrapper.find('[data-testid="player-summary"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="summary-xp"]').text()).toBe('+50')
+  })
+
+  it('muestra el estado de error si start falla', async () => {
+    trainingService.start.mockRejectedValue(new Error('Network error'))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="btn-retry"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="player-exercise-step"]').exists()).toBe(false)
+  })
+})

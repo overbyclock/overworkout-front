@@ -2,358 +2,207 @@
   <div class="mobile-view mobile-view--no-nav">
     <div class="train-view">
       <header class="train-view__header">
-        <button class="train-view__close" @click="goBack">
+        <button class="train-view__close" data-testid="btn-close-view" @click="goBack">
           <q-icon name="close" size="28px" />
         </button>
         <div class="train-view__title">
-          <h1>{{ sessionTitle }}</h1>
-          <p>{{ sessionSubtitle }}</p>
+          <h1>{{ store.trainingName || 'Sesión de entrenamiento' }}</h1>
         </div>
-        <div class="train-view__timer">
-          {{ formattedElapsedTime }}
-        </div>
+        <div class="train-view__timer">{{ formattedElapsed }}</div>
       </header>
 
+      <div v-if="store.status === 'active'" class="train-view__progress">
+        <div class="train-view__progress-fill" :style="{ width: `${store.progress * 100}%` }" />
+      </div>
+
       <main class="train-view__content">
-        <div v-if="isLoading" class="train-start animate-fadeIn">
+        <div v-if="store.status === 'loading'" class="train-view__state">
           <q-spinner color="primary" size="48px" />
-          <p class="mobile-body q-mt-md">Cargando sesión...</p>
+          <p class="mobile-body q-mt-md">Preparando sesión...</p>
         </div>
 
-        <div v-else-if="error" class="train-start animate-fadeIn">
+        <div v-else-if="store.status === 'error'" class="train-view__state">
           <q-icon name="error_outline" size="48px" color="negative" />
-          <p class="mobile-body q-mt-md" style="text-align: center">{{ error }}</p>
-          <button class="btn-mobile btn-mobile--primary" @click="fetchTraining">Reintentar</button>
-          <button class="btn-mobile btn-mobile--ghost" @click="goBack">Volver</button>
-        </div>
-
-        <div v-else-if="!hasStarted" class="train-start animate-fadeIn">
-          <div class="train-start__illustration">
-            <q-icon name="fitness_center" size="80px" color="primary" />
-          </div>
-          <h2 class="mobile-h2">¿Listo para entrenar?</h2>
-          <p class="mobile-body" style="text-align: center; max-width: 280px">
-            Sesión: <strong>{{ sessionTitle }}</strong>
-          </p>
-          <ul class="train-start__summary">
-            <li>
-              <q-icon name="schedule" size="20px" /> ~{{
-                Math.round(training?.estimatedDurationMin / 60) || 45
-              }}
-              minutos
-            </li>
-            <li>
-              <q-icon name="sports_gymnastics" size="20px" /> {{ exercises.length }} ejercicios
-            </li>
-            <li>
-              <q-icon name="whatshot" size="20px" />
-              {{ training?.difficultyLabel || training?.difficulty || 'Dificultad variable' }}
-            </li>
-          </ul>
-          <button
-            class="btn-mobile btn-mobile--large btn-mobile--primary"
-            :disabled="exercises.length === 0"
-            @click="startTraining"
-          >
-            Empezar entrenamiento
+          <p class="mobile-body q-mt-md" style="text-align: center">{{ store.error }}</p>
+          <button class="btn-mobile btn-mobile--primary" data-testid="btn-retry" @click="init">
+            Reintentar
           </button>
           <button class="btn-mobile btn-mobile--ghost" @click="goBack">Volver</button>
         </div>
 
-        <div v-else-if="hasStarted" class="train-active animate-fadeIn">
-          <div v-if="exercises.length === 0" class="train-start">
-            <q-icon name="fitness_center" size="80px" color="primary" />
-            <h2 class="mobile-h2">No hay ejercicios en esta sesión</h2>
-            <button class="btn-mobile btn-mobile--ghost" @click="goBack">Volver</button>
-          </div>
+        <template v-else-if="store.status === 'active' && store.currentStep">
+          <PlayerExerciseStep
+            v-if="store.currentStep.type === 'exercise'"
+            :key="store.currentStep.id"
+            :step="store.currentStep"
+            :next-step="store.nextStep"
+            :busy="store.busy"
+            @complete="handleComplete"
+            @skip-exercise="handleSkipExercise"
+            @back="handleBack"
+            @show-guide="openGuide"
+          />
+          <PlayerRestStep
+            v-else
+            :key="store.currentStep.id"
+            :step="store.currentStep"
+            :next-step="store.nextStep"
+            :busy="store.busy"
+            @complete="handleComplete"
+            @back="handleBack"
+          />
+        </template>
 
-          <template v-else>
-            <div class="exercise-card">
-              <div class="exercise-card__header">
-                <span class="exercise-card__count"
-                  >Ejercicio {{ currentExerciseIndex + 1 }} de {{ exercises.length }}</span
-                >
-                <span v-if="currentExercise?.sets" class="exercise-card__round">
-                  {{ currentExercise.sets }} sets
-                </span>
-              </div>
-
-              <div class="exercise-card__body">
-                <h2 class="exercise-card__name">{{ currentExercise?.name }}</h2>
-                <p class="exercise-card__detail">{{ currentExercise?.detail }}</p>
-
-                <div v-if="currentExercise?.hasTimer" class="timer-display">
-                  <div class="timer-display__value">{{ exerciseTimerDisplay }}</div>
-                  <div class="timer-display__label">segundos</div>
-                </div>
-              </div>
-
-              <div class="exercise-card__actions">
-                <button
-                  v-if="currentExercise?.hasTimer && !timerRunning"
-                  class="btn-mobile btn-mobile--primary"
-                  @click="startTimer"
-                >
-                  Iniciar timer
-                </button>
-                <button
-                  v-else-if="currentExercise?.hasTimer && timerRunning"
-                  class="btn-mobile btn-mobile--secondary"
-                  @click="stopTimer"
-                >
-                  Pausar
-                </button>
-                <button v-else class="btn-mobile btn-mobile--primary" @click="completeExercise">
-                  Completar {{ currentExercise?.reps }}
-                </button>
-                <button class="btn-mobile btn-mobile--ghost" @click="skipExercise">Saltar</button>
-                <button class="btn-mobile btn-mobile--ghost" @click="openGuide">
-                  <q-icon name="help_outline" size="18px" class="q-mr-sm" />
-                  Ver guía
-                </button>
-              </div>
-            </div>
-
-            <!-- Lista de ejercicios abajo -->
-            <div class="exercise-list">
-              <div
-                v-for="(ex, index) in exercises"
-                :key="ex.id ?? index"
-                class="exercise-list__item"
-                :class="{
-                  'exercise-list__item--completed': index < currentExerciseIndex,
-                  'exercise-list__item--current': index === currentExerciseIndex,
-                }"
-              >
-                <q-icon
-                  :name="
-                    index < currentExerciseIndex
-                      ? 'check'
-                      : index === currentExerciseIndex
-                        ? 'play_arrow'
-                        : 'circle'
-                  "
-                  size="20px"
-                />
-                <span>{{ ex.name }}</span>
-              </div>
-            </div>
-          </template>
-        </div>
+        <PlayerSummary
+          v-else-if="store.status === 'finished' && store.summary"
+          v-bind="store.summary"
+          :training-name="store.trainingName"
+          @close="closeSummary"
+        />
       </main>
 
-      <ExerciseGuideDrawer v-model="guideOpen" :exercise="selectedExercise" :loading="false" />
+      <ExerciseGuideDrawer
+        v-model="guideOpen"
+        :exercise="selectedExercise"
+        :loading="guideLoading"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
-import { trainingService } from '@/services/trainings'
+import { useTrainingSessionStore } from '@/stores/trainingSession'
+import { useUserStatsStore } from '@/stores/userStats'
+import { exerciseService } from '@/services/exercises'
+import { extractErrorMessage } from '@/utils/api-helpers'
+import { useWakeLock } from '@/composables/useWakeLock'
+import PlayerExerciseStep from '@/components/mobile/player/PlayerExerciseStep.vue'
+import PlayerRestStep from '@/components/mobile/player/PlayerRestStep.vue'
+import PlayerSummary from '@/components/mobile/player/PlayerSummary.vue'
 import ExerciseGuideDrawer from '@/components/common/ExerciseGuideDrawer.vue'
 
-const router = useRouter()
 const route = useRoute()
+const router = useRouter()
 const $q = useQuasar()
+const store = useTrainingSessionStore()
+const userStatsStore = useUserStatsStore()
+const wakeLock = useWakeLock()
 
 const sessionId = computed(() => Number(route.params.sessionId))
-const isValidSessionId = computed(() => Number.isInteger(sessionId.value) && sessionId.value > 0)
 
-const training = ref(null)
-const isLoading = ref(true)
-const error = ref('')
 const guideOpen = ref(false)
+const guideLoading = ref(false)
 const selectedExercise = ref(null)
 
-const sessionTitle = computed(() => training.value?.name || 'Sesión de entrenamiento')
-const sessionSubtitle = computed(() => {
-  if (!training.value) return ''
+// Cronómetro decorativo de la corrida actual del player
+const elapsed = ref(0)
+let elapsedTimer = null
 
-  const parts = []
-  if (training.value.weekNumber !== undefined && training.value.weekNumber !== null) {
-    parts.push(`Fase ${training.value.weekNumber + 1}`)
-  }
-  if (training.value.trainingLevel) {
-    parts.push(training.value.trainingLevel)
-  } else if (training.value.sessionType) {
-    parts.push(training.value.sessionType)
-  }
+const formattedElapsed = computed(
+  () =>
+    `${String(Math.floor(elapsed.value / 60)).padStart(2, '0')}:${String(elapsed.value % 60).padStart(2, '0')}`,
+)
 
-  return parts.join(' · ') || 'Sesión de entrenamiento'
-})
+const notifyError = (message) => {
+  $q.notify({ type: 'negative', message, position: 'top' })
+}
 
-const hasStarted = ref(false)
-const currentExerciseIndex = ref(0)
-const elapsedTime = ref(0)
-const exerciseTime = ref(0)
-const timerRunning = ref(false)
-let mainTimer = null
-let exerciseTimerInterval = null
-
-const exercises = computed(() => {
-  if (!training.value?.trainingRounds) return []
-
-  const list = []
-  training.value.trainingRounds.forEach((round) => {
-    round.trainingExerciseConfigurations?.forEach((config) => {
-      const exercise = config.exercise
-      if (!exercise) return
-
-      const isTimeBased = config.reps === null && config.maxTimeForReps !== null
-
-      list.push({
-        id: config.id,
-        name: exercise.name,
-        detail: `${config.sets} sets x ${isTimeBased ? config.maxTimeForReps + ' seg' : config.reps + ' reps'}`,
-        sets: config.sets,
-        reps: isTimeBased ? config.maxTimeForReps : config.reps,
-        hasTimer: isTimeBased,
-        targetSeconds: isTimeBased ? config.maxTimeForReps : null,
-        exercise,
-      })
-    })
-  })
-
-  return list
-})
-
-const currentExercise = computed(() => exercises.value[currentExerciseIndex.value] || null)
-
-const formattedElapsedTime = computed(() => {
-  const m = Math.floor(elapsedTime.value / 60)
-    .toString()
-    .padStart(2, '0')
-  const s = (elapsedTime.value % 60).toString().padStart(2, '0')
-  return `${m}:${s}`
-})
-
-const exerciseTimerDisplay = computed(() => {
-  return exerciseTime.value.toString().padStart(2, '0')
-})
-
-const fetchTraining = async () => {
-  isLoading.value = true
-  error.value = ''
-
-  if (!isValidSessionId.value) {
-    error.value = 'Sesión no válida'
-    isLoading.value = false
+const init = async () => {
+  if (!Number.isInteger(sessionId.value) || sessionId.value <= 0) {
+    notifyError('Sesión no válida')
+    goBack()
     return
   }
 
   try {
-    const data = await trainingService.getById(sessionId.value)
-    training.value = data
+    await store.start(sessionId.value)
+    await wakeLock.request()
+    wakeLock.startWatching()
+    if (!elapsedTimer) {
+      elapsedTimer = setInterval(() => elapsed.value++, 1000)
+    }
+  } catch {
+    notifyError(store.error || 'No se pudo iniciar la sesión')
+  }
+}
+
+const maybeFinish = async () => {
+  if (!store.noPendingSteps) return
+
+  try {
+    await store.finish()
+  } catch {
+    notifyError(store.error || 'No se pudo completar la sesión')
+  }
+}
+
+const handleComplete = async () => {
+  try {
+    await store.completeCurrentStep()
+    await maybeFinish()
+  } catch {
+    notifyError(store.error || 'No se pudo actualizar el paso')
+  }
+}
+
+const handleSkipExercise = async () => {
+  try {
+    await store.skipCurrentStep('exercise')
+    await maybeFinish()
+  } catch {
+    notifyError(store.error || 'No se pudo saltar el ejercicio')
+  }
+}
+
+const handleBack = async () => {
+  try {
+    await store.goBack()
+  } catch {
+    notifyError(store.error || 'No se pudo retroceder')
+  }
+}
+
+const openGuide = async () => {
+  const exerciseId = store.currentStep?.payload?.exerciseId
+  if (!exerciseId) return
+
+  guideLoading.value = true
+  guideOpen.value = true
+
+  try {
+    selectedExercise.value = await exerciseService.getById(exerciseId)
   } catch (err) {
-    error.value = err?.response?.data?.error || 'Error al cargar la sesión de entrenamiento'
-    console.error('Error cargando training:', err)
-    $q.notify({
-      type: 'negative',
-      message: error.value,
-      position: 'top',
-    })
+    guideOpen.value = false
+    notifyError(extractErrorMessage(err))
   } finally {
-    isLoading.value = false
+    guideLoading.value = false
   }
 }
 
-onMounted(async () => {
-  await fetchTraining()
-
-  if (training.value?.id) {
-    try {
-      await trainingService.start(training.value.id)
-    } catch (err) {
-      console.error('Error iniciando sesión:', err)
-    }
+const closeSummary = async () => {
+  try {
+    await userStatsStore.fetchDashboardStats()
+  } catch {
+    // Las stats se refrescarán en la próxima carga; no es crítico.
   }
-})
-
-const startTraining = () => {
-  if (exercises.value.length === 0 || mainTimer) return
-
-  hasStarted.value = true
-  mainTimer = setInterval(() => elapsedTime.value++, 1000)
-}
-
-const startTimer = () => {
-  if (exerciseTimerInterval) return
-
-  timerRunning.value = true
-  exerciseTimerInterval = setInterval(() => exerciseTime.value++, 1000)
-}
-
-const stopTimer = () => {
-  timerRunning.value = false
-  clearInterval(exerciseTimerInterval)
-  exerciseTimerInterval = null
-}
-
-const completeExercise = () => {
-  clearInterval(exerciseTimerInterval)
-  exerciseTimerInterval = null
-  exerciseTime.value = 0
-  timerRunning.value = false
-
-  if (currentExerciseIndex.value < exercises.value.length - 1) {
-    currentExerciseIndex.value++
-  } else {
-    finishTraining()
-  }
-}
-
-const skipExercise = () => {
-  clearInterval(exerciseTimerInterval)
-  exerciseTimerInterval = null
-  exerciseTime.value = 0
-  timerRunning.value = false
-
-  if (currentExerciseIndex.value < exercises.value.length - 1) {
-    currentExerciseIndex.value++
-  } else {
-    finishTraining()
-  }
-}
-
-const openGuide = () => {
-  selectedExercise.value = currentExercise.value?.exercise || null
-  if (selectedExercise.value) {
-    guideOpen.value = true
-  }
-}
-
-const finishTraining = async () => {
-  clearInterval(mainTimer)
-  mainTimer = null
-  clearInterval(exerciseTimerInterval)
-  exerciseTimerInterval = null
-
-  if (training.value?.id) {
-    try {
-      await trainingService.complete(training.value.id, { durationSeconds: elapsedTime.value })
-    } catch (err) {
-      console.error('Error completando sesión:', err)
-    }
-  }
-
   router.push({ name: 'user-home' })
 }
 
-const goBack = () => {
-  clearInterval(mainTimer)
-  mainTimer = null
-  clearInterval(exerciseTimerInterval)
-  exerciseTimerInterval = null
-  router.back()
-}
+const goBack = () => router.back()
+
+onMounted(init)
 
 onUnmounted(() => {
-  clearInterval(mainTimer)
-  mainTimer = null
-  clearInterval(exerciseTimerInterval)
-  exerciseTimerInterval = null
+  if (elapsedTimer) {
+    clearInterval(elapsedTimer)
+    elapsedTimer = null
+  }
+  wakeLock.stopWatching()
+  wakeLock.release()
+  store.reset()
 })
 </script>
 
@@ -390,17 +239,22 @@ onUnmounted(() => {
   margin: 0;
 }
 
-.train-view__title p {
-  font-size: var(--font-xs);
-  color: var(--text-muted);
-  margin: 0;
-}
-
 .train-view__timer {
   font-size: var(--font-lg);
   font-weight: var(--font-bold);
   color: var(--color-primary);
   font-variant-numeric: tabular-nums;
+}
+
+.train-view__progress {
+  height: 4px;
+  background: var(--surface-secondary);
+}
+
+.train-view__progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.3s var(--ease-out);
 }
 
 .train-view__content {
@@ -410,145 +264,12 @@ onUnmounted(() => {
   flex-direction: column;
 }
 
-.train-start {
+.train-view__state {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-5);
-}
-
-.train-start__illustration {
-  width: 160px;
-  height: 160px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(135deg, rgba(255, 143, 56, 0.15) 0%, rgba(56, 178, 172, 0.1) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.train-start__summary {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  color: var(--text-secondary);
-  font-size: var(--font-sm);
-}
-
-.train-start__summary li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.train-active {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.exercise-card {
-  flex: 1;
-  background: linear-gradient(145deg, var(--surface-secondary) 0%, var(--surface-tertiary) 100%);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-}
-
-.exercise-card__header {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--font-xs);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: var(--space-6);
-}
-
-.exercise-card__body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: var(--space-3);
-}
-
-.exercise-card__name {
-  font-size: var(--font-3xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.exercise-card__detail {
-  font-size: var(--font-lg);
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-.timer-display {
-  margin-top: var(--space-6);
-}
-
-.timer-display__value {
-  font-size: var(--font-4xl);
-  font-weight: var(--font-bold);
-  color: var(--color-primary);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.timer-display__label {
-  font-size: var(--font-sm);
-  color: var(--text-muted);
-}
-
-.exercise-card__actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-}
-
-.exercise-list {
-  display: flex;
-  gap: var(--space-3);
-  overflow-x: auto;
-  padding-bottom: var(--space-2);
-  -webkit-overflow-scrolling: touch;
-}
-
-.exercise-list__item {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--surface-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  font-size: var(--font-sm);
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.exercise-list__item--current {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.exercise-list__item--completed {
-  opacity: 0.6;
-  text-decoration: line-through;
+  gap: var(--space-4);
 }
 </style>
