@@ -1,0 +1,238 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { setActivePinia, createPinia } from 'pinia'
+import { useTrainingSessionStore } from '../trainingSession'
+import { trainingService } from '@/services/trainings'
+import { trainingSessionService } from '@/services/trainingSession'
+
+vi.mock('@/services/trainings', () => ({
+  trainingService: {
+    start: vi.fn(),
+    complete: vi.fn(),
+  },
+}))
+
+vi.mock('@/services/trainingSession', () => ({
+  trainingSessionService: {
+    stepAction: vi.fn(),
+    back: vi.fn(),
+  },
+}))
+
+const makeExerciseStep = (overrides = {}) => ({
+  id: 1,
+  position: 0,
+  type: 'exercise',
+  status: 'pending',
+  completedAt: null,
+  payload: {
+    exerciseId: 10,
+    exerciseName: 'Wall Push Up',
+    setNumber: 1,
+    totalSets: 2,
+    reps: 10,
+    durationSeconds: null,
+    lapNumber: 1,
+    totalLaps: 1,
+    blockNumber: 1,
+    totalBlocks: 1,
+  },
+  ...overrides,
+})
+
+const makeRestStep = (overrides = {}) => ({
+  id: 2,
+  position: 1,
+  type: 'rest',
+  status: 'pending',
+  completedAt: null,
+  payload: { restSeconds: 60, reason: 'between_sets', nextExerciseName: 'Wall Push Up' },
+  ...overrides,
+})
+
+const threeSteps = () => [
+  makeExerciseStep(),
+  makeRestStep(),
+  makeExerciseStep({
+    id: 3,
+    position: 2,
+    payload: {
+      exerciseId: 10,
+      exerciseName: 'Wall Push Up',
+      setNumber: 2,
+      totalSets: 2,
+      reps: 10,
+      durationSeconds: null,
+      lapNumber: 1,
+      totalLaps: 1,
+      blockNumber: 1,
+      totalBlocks: 1,
+    },
+  }),
+]
+
+const startResponse = () => ({
+  message: 'Sesión iniciada correctamente',
+  log: { id: 99, training: { id: 42, name: 'Sesión A' }, xpEarned: 0 },
+  logId: 99,
+  currentPosition: 0,
+  steps: threeSteps(),
+})
+
+describe('TrainingSession Store', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('inicializa con el estado por defecto', () => {
+    const store = useTrainingSessionStore()
+
+    expect(store.logId).toBeNull()
+    expect(store.steps).toEqual([])
+    expect(store.currentPosition).toBe(0)
+    expect(store.status).toBe('idle')
+    expect(store.busy).toBe(false)
+    expect(store.currentStep).toBeNull()
+  })
+
+  it('start guarda logId, pasos y posición y pasa a active', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    const store = useTrainingSessionStore()
+
+    await store.start(42)
+
+    expect(trainingService.start).toHaveBeenCalledWith(42)
+    expect(store.logId).toBe(99)
+    expect(store.trainingName).toBe('Sesión A')
+    expect(store.steps).toHaveLength(3)
+    expect(store.currentPosition).toBe(0)
+    expect(store.status).toBe('active')
+    expect(store.startedAt).not.toBeNull()
+  })
+
+  it('start ante error pasa a status error y relanza', async () => {
+    trainingService.start.mockRejectedValue(new Error('Network error'))
+    const store = useTrainingSessionStore()
+
+    await expect(store.start(42)).rejects.toThrow('Network error')
+    expect(store.status).toBe('error')
+    expect(store.error).toBeTruthy()
+  })
+
+  it('completeCurrentStep llama a stepAction y reemplaza el estado con la respuesta', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    trainingSessionService.stepAction.mockResolvedValue({
+      message: 'Paso actualizado correctamente',
+      currentPosition: 1,
+      steps: [
+        makeExerciseStep({ status: 'completed', completedAt: '2026-07-17T10:00:00+00:00' }),
+        makeRestStep(),
+        makeExerciseStep({ id: 3, position: 2 }),
+      ],
+    })
+    const store = useTrainingSessionStore()
+    await store.start(42)
+
+    await store.completeCurrentStep()
+
+    expect(trainingSessionService.stepAction).toHaveBeenCalledWith(99, 1, {
+      action: 'complete',
+      scope: 'step',
+    })
+    expect(store.currentPosition).toBe(1)
+    expect(store.steps[0].status).toBe('completed')
+    expect(store.busy).toBe(false)
+  })
+
+  it('skipCurrentStep envía el scope exercise', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    trainingSessionService.stepAction.mockResolvedValue({
+      message: 'Paso actualizado correctamente',
+      currentPosition: 3,
+      steps: threeSteps().map((s) => ({ ...s, status: 'skipped' })),
+    })
+    const store = useTrainingSessionStore()
+    await store.start(42)
+
+    await store.skipCurrentStep('exercise')
+
+    expect(trainingSessionService.stepAction).toHaveBeenCalledWith(99, 1, {
+      action: 'skip',
+      scope: 'exercise',
+    })
+    expect(store.currentPosition).toBe(3)
+  })
+
+  it('goBack llama a back y reemplaza el estado', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    trainingSessionService.back.mockResolvedValue({
+      message: 'Paso anterior reabierto',
+      currentPosition: 0,
+      steps: threeSteps(),
+    })
+    const store = useTrainingSessionStore()
+    await store.start(42)
+    store.currentPosition = 1
+
+    await store.goBack()
+
+    expect(trainingSessionService.back).toHaveBeenCalledWith(99)
+    expect(store.currentPosition).toBe(0)
+  })
+
+  it('finish envía durationSeconds y guarda el resumen', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    trainingService.complete.mockResolvedValue({
+      message: 'Sesión completada correctamente',
+      log: { id: 99, xpEarned: 50 },
+      stepsCompleted: 2,
+      stepsSkipped: 1,
+    })
+    const store = useTrainingSessionStore()
+    await store.start(42)
+
+    await store.finish()
+
+    expect(trainingService.complete).toHaveBeenCalledWith(42, {
+      durationSeconds: expect.any(Number),
+    })
+    expect(store.status).toBe('finished')
+    expect(store.summary).toEqual({
+      durationSeconds: expect.any(Number),
+      stepsCompleted: 2,
+      stepsSkipped: 1,
+      xpEarned: 50,
+    })
+  })
+
+  it('getters: currentStep, nextStep, progress y noPendingSteps', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    const store = useTrainingSessionStore()
+    await store.start(42)
+
+    expect(store.currentStep.id).toBe(1)
+    expect(store.nextStep.id).toBe(2)
+    expect(store.progress).toBe(0)
+    expect(store.noPendingSteps).toBe(false)
+
+    store.currentPosition = 2
+    expect(store.currentStep.id).toBe(3)
+    expect(store.nextStep).toBeNull()
+    expect(store.progress).toBeCloseTo(2 / 3)
+
+    store.steps = threeSteps().map((s) => ({ ...s, status: 'completed' }))
+    expect(store.noPendingSteps).toBe(true)
+  })
+
+  it('reset devuelve el store al estado inicial', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    const store = useTrainingSessionStore()
+    await store.start(42)
+
+    store.reset()
+
+    expect(store.logId).toBeNull()
+    expect(store.steps).toEqual([])
+    expect(store.status).toBe('idle')
+  })
+})

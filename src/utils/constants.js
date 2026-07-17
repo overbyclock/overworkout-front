@@ -39,6 +39,12 @@ export const API_ENDPOINTS = {
     NEXT: '/user/trainings/next',
   },
 
+  // Sesiones de entrenamiento (player guiado)
+  SESSION: {
+    STEP: '/user/sessions/{logId}/steps/{stepId}',
+    BACK: '/user/sessions/{logId}/back',
+  },
+
   // Equipamiento
   EQUIPMENTS: {
     LIST: '/equipments',
