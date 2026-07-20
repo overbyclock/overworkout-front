@@ -80,7 +80,7 @@ describe('PlayerExerciseStep (reps)', () => {
     await wrapper.find('[data-testid="btn-complete"]').trigger('click')
     await wrapper.find('[data-testid="btn-skip"]').trigger('click')
     await wrapper.find('[data-testid="btn-back"]').trigger('click')
-    await wrapper.find('[data-testid="btn-guide"]').trigger('click')
+    await wrapper.find('[data-testid="exercise-name"]').trigger('click')
 
     expect(wrapper.emitted('complete')).toHaveLength(1)
     expect(wrapper.emitted('skip-exercise')).toHaveLength(1)
@@ -94,6 +94,24 @@ describe('PlayerExerciseStep (reps)', () => {
     expect(wrapper.find('[data-testid="btn-complete"]').attributes('disabled')).toBeDefined()
     expect(wrapper.find('[data-testid="btn-skip"]').attributes('disabled')).toBeDefined()
     expect(wrapper.find('[data-testid="btn-back"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('el nombre del ejercicio es un botón con icono de info', () => {
+    const wrapper = mountStep({ step: repStep(), nextStep: null, busy: false })
+
+    const nameBtn = wrapper.find('[data-testid="exercise-name"]')
+    expect(nameBtn.exists()).toBe(true)
+    expect(nameBtn.element.tagName).toBe('BUTTON')
+    expect(wrapper.find('[data-testid="btn-guide"]').exists()).toBe(false)
+  })
+
+  it('sin exerciseId el nombre no es clicable', () => {
+    const step = repStep()
+    delete step.payload.exerciseId
+    const wrapper = mountStep({ step, nextStep: null, busy: false })
+
+    expect(wrapper.find('[data-testid="exercise-name"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Wall Push Up')
   })
 })
 

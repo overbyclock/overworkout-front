@@ -1,6 +1,16 @@
 <template>
   <div class="player-step" data-testid="player-exercise-step">
-    <h2 class="player-step__name">{{ step.payload.exerciseName }}</h2>
+    <button
+      v-if="step.payload.exerciseId"
+      type="button"
+      class="player-step__name player-step__name--link"
+      data-testid="exercise-name"
+      @click="emit('show-guide')"
+    >
+      {{ step.payload.exerciseName }}
+      <q-icon name="info_outline" size="20px" class="player-step__name-icon" />
+    </button>
+    <h2 v-else class="player-step__name">{{ step.payload.exerciseName }}</h2>
     <p class="player-step__meta">{{ metaText }}</p>
 
     <!-- Ejercicio por repeticiones -->
@@ -55,15 +65,6 @@
         {{ isRepBased ? 'Siguiente ✓' : 'Terminar antes ✓' }}
       </button>
     </div>
-
-    <button
-      class="btn-mobile btn-mobile--ghost player-step__guide"
-      data-testid="btn-guide"
-      @click="emit('show-guide')"
-    >
-      <q-icon name="help_outline" size="18px" class="q-mr-sm" />
-      Ver guía
-    </button>
   </div>
 </template>
 
@@ -186,7 +187,17 @@ const nextStepText = computed(() => {
   flex: 1;
 }
 
-.player-step__guide {
-  width: 100%;
+.player-step__name--link {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.player-step__name-icon {
+  color: var(--color-primary);
 }
 </style>
