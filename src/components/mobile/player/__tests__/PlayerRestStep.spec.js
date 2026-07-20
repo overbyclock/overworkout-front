@@ -99,4 +99,36 @@ describe('PlayerRestStep', () => {
     expect(wrapper.emitted('complete')).toHaveLength(1)
     expect(wrapper.emitted('back')).toHaveLength(1)
   })
+
+  it('el nombre del siguiente ejercicio es clicable y emite show-guide', async () => {
+    const wrapper = mountRest({ step: restStep(), nextStep: exerciseNext(), busy: false })
+
+    const link = wrapper.find('[data-testid="rest-next-link"]')
+    expect(link.exists()).toBe(true)
+    expect(link.text()).toContain('Knee Push Up')
+
+    await link.trigger('click')
+    expect(wrapper.emitted('show-guide')).toHaveLength(1)
+  })
+
+  it('con solo nextExerciseName (fallback) el texto no es clicable', () => {
+    const wrapper = mountRest({ step: restStep(), nextStep: null, busy: false })
+
+    expect(wrapper.find('[data-testid="rest-next"]').text()).toContain('Knee Push Up')
+    expect(wrapper.find('[data-testid="rest-next-link"]').exists()).toBe(false)
+  })
+
+  it('si lo siguiente es otro descanso no hay enlace a guía', () => {
+    const anotherRest = {
+      id: 5,
+      position: 2,
+      type: 'rest',
+      status: 'pending',
+      payload: { restSeconds: 60, reason: 'between_laps', nextExerciseName: 'Squats' },
+    }
+    const wrapper = mountRest({ step: restStep(), nextStep: anotherRest, busy: false })
+
+    expect(wrapper.find('[data-testid="rest-next"]').text()).toContain('otro descanso')
+    expect(wrapper.find('[data-testid="rest-next-link"]').exists()).toBe(false)
+  })
 })

@@ -13,7 +13,17 @@
     </div>
 
     <div v-if="nextText" class="player-step__next" data-testid="rest-next">
-      Después del descanso: <b>{{ nextText }}</b>
+      Después del descanso:
+      <button
+        v-if="nextExerciseId"
+        type="button"
+        class="player-step__next-link"
+        data-testid="rest-next-link"
+        @click="emit('show-guide')"
+      >
+        <b>{{ nextText }}</b>
+      </button>
+      <b v-else>{{ nextText }}</b>
     </div>
 
     <div class="player-rest__chips">
@@ -53,7 +63,7 @@ const props = defineProps({
   busy: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['complete', 'back'])
+const emit = defineEmits(['complete', 'back', 'show-guide'])
 
 const REASON_TEXTS = {
   between_sets: 'Descanso entre series',
@@ -80,6 +90,11 @@ const nextText = computed(() => {
   if (!p) return props.step.payload.nextExerciseName ?? null
   if (props.nextStep.type === 'rest') return `otro descanso de ${p.restSeconds}s`
   return `${p.exerciseName} · Serie ${p.setNumber}/${p.totalSets}`
+})
+
+const nextExerciseId = computed(() => {
+  if (props.nextStep?.type !== 'exercise') return null
+  return props.nextStep.payload?.exerciseId ?? null
 })
 </script>
 
@@ -135,6 +150,16 @@ const nextText = computed(() => {
 
 .player-step__next b {
   color: var(--text-primary);
+}
+
+.player-step__next-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 
 .player-rest__chips {
