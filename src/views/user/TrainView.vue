@@ -50,6 +50,7 @@
             :busy="store.busy"
             @complete="handleComplete"
             @back="handleBack"
+            @show-guide="openGuide"
           />
         </template>
 
@@ -81,7 +82,7 @@
         />
       </main>
 
-      <ExerciseGuideDrawer
+      <ExerciseGuideSheet
         v-model="guideOpen"
         :exercise="selectedExercise"
         :loading="guideLoading"
@@ -102,7 +103,7 @@ import { useWakeLock } from '@/composables/useWakeLock'
 import PlayerExerciseStep from '@/components/mobile/player/PlayerExerciseStep.vue'
 import PlayerRestStep from '@/components/mobile/player/PlayerRestStep.vue'
 import PlayerSummary from '@/components/mobile/player/PlayerSummary.vue'
-import ExerciseGuideDrawer from '@/components/common/ExerciseGuideDrawer.vue'
+import ExerciseGuideSheet from '@/components/common/ExerciseGuideSheet.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -188,7 +189,9 @@ const handleBack = async () => {
 }
 
 const openGuide = async () => {
-  const exerciseId = store.currentStep?.payload?.exerciseId
+  const step = store.currentStep
+  const exerciseId =
+    step?.type === 'rest' ? store.nextStep?.payload?.exerciseId : step?.payload?.exerciseId
   if (!exerciseId) return
 
   guideLoading.value = true

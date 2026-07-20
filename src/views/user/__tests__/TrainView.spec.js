@@ -4,6 +4,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import TrainView from '../TrainView.vue'
 import { trainingService } from '@/services/trainings'
 import { trainingSessionService } from '@/services/trainingSession'
+import { exerciseService } from '@/services/exercises'
 
 const pushMock = vi.fn()
 const backMock = vi.fn()
@@ -80,7 +81,10 @@ const mountView = () =>
       stubs: {
         'q-icon': { props: ['name'], template: '<span class="q-icon-stub" :data-name="name" />' },
         'q-spinner': { template: '<span class="q-spinner-stub" />' },
-        'q-drawer': { template: '<div class="q-drawer-stub" />' },
+        ExerciseGuideSheet: {
+          props: ['modelValue', 'exercise', 'loading'],
+          template: '<div v-if="modelValue" data-testid="guide-sheet">{{ exercise?.name }}</div>',
+        },
       },
     },
   })
@@ -188,5 +192,45 @@ describe('TrainView', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="player-summary"]').exists()).toBe(true)
+  })
+
+  it('abre la guía del ejercicio actual al pulsar su nombre', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    exerciseService.getById.mockResolvedValue({ id: 10, name: 'Wall Push Up' })
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="exercise-name"]').trigger('click')
+    await flushPromises()
+
+    expect(exerciseService.getById).toHaveBeenCalledWith(10)
+    expect(wrapper.find('[data-testid="guide-sheet"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="guide-sheet"]').text()).toContain('Wall Push Up')
+  })
+
+  it('desde un descanso abre la guía del siguiente ejercicio', async () => {
+    const steps = [restStep({ position: 0 }), exerciseStep({ id: 3, position: 1 })]
+    trainingService.start.mockResolvedValue(startResponse(steps))
+    exerciseService.getById.mockResolvedValue({ id: 10, name: 'Wall Push Up' })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="player-rest-step"]').exists()).toBe(true)
+    await wrapper.find('[data-testid="rest-next-link"]').trigger('click')
+    await flushPromises()
+
+    expect(exerciseService.getById).toHaveBeenCalledWith(10)
+    expect(wrapper.find('[data-testid="guide-sheet"]').exists()).toBe(true)
+  })
+
+  it('no llama al servicio si el paso no tiene exerciseId', async () => {
+    const step = exerciseStep()
+    delete step.payload.exerciseId
+    trainingService.start.mockResolvedValue(startResponse([step, restStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="exercise-name"]').exists()).toBe(false)
+    expect(exerciseService.getById).not.toHaveBeenCalled()
   })
 })
