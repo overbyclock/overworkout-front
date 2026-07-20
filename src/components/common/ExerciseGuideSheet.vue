@@ -12,6 +12,7 @@
         color="grey-5"
         class="guide-sheet__close"
         data-testid="sheet-close"
+        aria-label="Cerrar guía"
         @click="emit('update:modelValue', false)"
       />
       <div class="guide-sheet__scroll">

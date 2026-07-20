@@ -191,6 +191,7 @@ const nextStepText = computed(() => {
   background: none;
   border: none;
   padding: 0;
+  font-family: inherit;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
