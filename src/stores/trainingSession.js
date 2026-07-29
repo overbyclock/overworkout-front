@@ -55,9 +55,30 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
 
   const hasBlocks = computed(() => blocks.value.some((b) => b.type))
 
-  const currentBlock = computed(
-    () => blocks.value.find((b) => b.positions.includes(currentPosition.value)) ?? null,
-  )
+  const currentBlock = computed(() => {
+    const direct = blocks.value.find((b) => b.positions.includes(currentPosition.value))
+    if (direct) return direct
+
+    // Sobre un paso sin bloque propio (rest): los descansos after_block muestran el
+    // bloque destino (siguiente exercise, coherente con la tarjeta de transición);
+    // los descansos intra-bloque mantienen el bloque del exercise anterior
+    const step = steps.value.find((s) => s.position === currentPosition.value)
+    const preferNext = step?.payload?.reason === 'after_block'
+
+    const nextExercise = steps.value.find(
+      (s) => s.position > currentPosition.value && s.type === 'exercise',
+    )
+    const prevExercise = [...steps.value]
+      .reverse()
+      .find((s) => s.position < currentPosition.value && s.type === 'exercise')
+
+    const anchor = preferNext
+      ? (nextExercise ?? prevExercise)
+      : (prevExercise ?? nextExercise)
+    if (!anchor) return null
+
+    return blocks.value.find((b) => b.positions.includes(anchor.position)) ?? null
+  })
 
   const blockProgress = computed(() =>
     blocks.value.map((b) => {

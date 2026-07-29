@@ -310,6 +310,35 @@ describe('TrainingSession Store', () => {
     expect(store.blockProgress).toEqual([])
   })
 
+  it('currentBlock sobre un rest intra-bloque mantiene el bloque actual', () => {
+    const store = useTrainingSessionStore()
+    store.steps = v4Steps()
+    store.currentPosition = 1 // rest between_sets entre el exercise del bloque 1 y el del 2
+
+    expect(store.currentBlock.number).toBe(1)
+  })
+
+  it('currentBlock sobre un rest after_block muestra el bloque destino', () => {
+    const store = useTrainingSessionStore()
+    const steps = v4Steps()
+    // after_block entre bloques: el rest pasa a estar entre el bloque 1 y el 2
+    steps[1] = makeRestStep({
+      id: 2,
+      position: 1,
+      payload: { restSeconds: 60, reason: 'after_block', nextExerciseName: 'Flexiones' },
+    })
+    store.steps = steps
+    store.currentPosition = 1
+
+    expect(store.currentBlock.number).toBe(2)
+
+    // after_block al final de la sesión: sin siguiente exercise, cae al bloque anterior
+    store.steps = v4Steps()
+    store.currentPosition = 3
+
+    expect(store.currentBlock.number).toBe(2)
+  })
+
   it('blockProgress expone done, total y active por bloque', () => {
     const store = useTrainingSessionStore()
     const steps = v4Steps()

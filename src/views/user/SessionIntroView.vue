@@ -5,6 +5,14 @@
         <q-spinner color="primary" size="48px" />
       </div>
 
+      <div v-else-if="loadError" class="session-intro__state">
+        <p class="mobile-body">{{ loadError }}</p>
+        <button class="btn-mobile btn-mobile--primary" data-testid="btn-retry" @click="load">
+          Reintentar
+        </button>
+        <button class="btn-mobile btn-mobile--ghost" @click="goHome">Volver</button>
+      </div>
+
       <template v-else-if="session">
         <h1 class="session-intro__title">{{ session.training.name }}</h1>
         <p v-if="session.training.skillFocus" class="session-intro__skill" data-testid="skill-focus">
@@ -37,15 +45,14 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useQuasar } from 'quasar'
 import { trainingService } from '@/services/trainings'
 import { extractErrorMessage } from '@/utils/api-helpers'
 
 const router = useRouter()
-const $q = useQuasar()
 
 const session = ref(null)
 const loading = ref(true)
+const loadError = ref(null)
 
 const durationText = computed(() => {
   const t = session.value?.training
@@ -58,16 +65,21 @@ const goToPlayer = () =>
 
 const goHome = () => router.push({ name: 'user-home' })
 
-onMounted(async () => {
+const load = async () => {
+  loading.value = true
+  loadError.value = null
   try {
     const data = await trainingService.getNext()
     session.value = data.session ?? null
   } catch (err) {
-    $q.notify({ type: 'negative', message: extractErrorMessage(err), position: 'top' })
+    session.value = null
+    loadError.value = extractErrorMessage(err)
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 </script>
 
 <style scoped>

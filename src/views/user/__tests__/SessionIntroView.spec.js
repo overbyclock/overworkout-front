@@ -4,14 +4,9 @@ import SessionIntroView from '../SessionIntroView.vue'
 import { trainingService } from '@/services/trainings'
 
 const pushMock = vi.fn()
-const notifyMock = vi.fn()
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
-}))
-
-vi.mock('quasar', () => ({
-  useQuasar: () => ({ notify: notifyMock }),
 }))
 
 vi.mock('@/services/trainings', () => ({
@@ -98,12 +93,29 @@ describe('SessionIntroView', () => {
     expect(wrapper.find('[data-testid="btn-start"]').text()).toBe('Continuar')
   })
 
-  it('notifica el error y muestra el estado vacío si getNext falla', async () => {
+  it('muestra el mensaje de error y no el estado vacío si getNext falla', async () => {
     trainingService.getNext.mockRejectedValue(new Error('Network error'))
     const wrapper = mountView()
     await flushPromises()
 
-    expect(notifyMock).toHaveBeenCalled()
-    expect(wrapper.text()).toContain('No hay sesiones pendientes.')
+    expect(wrapper.text()).toContain('Network error')
+    expect(wrapper.text()).not.toContain('No hay sesiones pendientes.')
+    expect(wrapper.find('[data-testid="btn-retry"]').exists()).toBe(true)
+  })
+
+  it('Reintentar vuelve a llamar a getNext y muestra la sesión si resuelve', async () => {
+    trainingService.getNext
+      .mockRejectedValueOnce(new Error('Network error'))
+      .mockResolvedValue({ message: 'ok', session: v4Session() })
+    const wrapper = mountView()
+    await flushPromises()
+    expect(trainingService.getNext).toHaveBeenCalledTimes(1)
+
+    await wrapper.find('[data-testid="btn-retry"]').trigger('click')
+    await flushPromises()
+
+    expect(trainingService.getNext).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('[data-testid="skill-focus"]').text()).toContain('Dominadas')
+    expect(wrapper.find('[data-testid="btn-retry"]').exists()).toBe(false)
   })
 })
