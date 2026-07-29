@@ -279,7 +279,7 @@ describe('DashboardView', () => {
     expect(continueCard.attributes('data-subtitle')).toBe('Siguiente sesión')
   })
 
-  it('navega a user-train al continuar desde nextSession', async () => {
+  it('navega a user-train-intro al continuar desde nextSession', async () => {
     userProfileService.getNextTraining.mockResolvedValue({
       type: 'continue',
       training: { id: 't2', name: 'Fuerza empuje' },
@@ -292,10 +292,7 @@ describe('DashboardView', () => {
     await flushPromises()
     await wrapper.find('.continue-card-stub').trigger('click')
 
-    expect(mockPush).toHaveBeenCalledWith({
-      name: 'user-train',
-      params: { sessionId: 't2' },
-    })
+    expect(mockPush).toHaveBeenCalledWith({ name: 'user-train-intro' })
   })
 
   it('muestra el carrusel de programas activos con las tarjetas correctas', () => {

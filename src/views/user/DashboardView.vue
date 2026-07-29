@@ -267,10 +267,7 @@ const toggleFavoriteCard = (card) => {
 
 const handleContinue = () => {
   if (nextSession.value?.training?.id) {
-    router.push({
-      name: 'user-train',
-      params: { sessionId: nextSession.value.training.id },
-    })
+    router.push({ name: 'user-train-intro' })
     return
   }
 
