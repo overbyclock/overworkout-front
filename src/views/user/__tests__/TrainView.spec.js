@@ -105,6 +105,49 @@ describe('TrainView', () => {
     expect(wrapper.text()).toContain('Wall Push Up')
   })
 
+  it('muestra barra segmentada y etiqueta de bloque en sesiones v4', async () => {
+    const steps = [
+      exerciseStep({
+        payload: {
+          ...exerciseStep().payload,
+          blockNumber: 1,
+          totalBlocks: 2,
+          blockType: 'preparacion',
+          blockName: 'Preparación',
+        },
+      }),
+      exerciseStep({
+        id: 3,
+        position: 1,
+        payload: {
+          ...exerciseStep().payload,
+          blockNumber: 2,
+          totalBlocks: 2,
+          blockType: 'principal',
+          blockName: 'Principal',
+        },
+      }),
+    ]
+    trainingService.start.mockResolvedValue(startResponse(steps))
+    const wrapper = mountView()
+    await flushPromises()
+
+    const label = wrapper.find('[data-testid="block-label"]')
+    expect(label.exists()).toBe(true)
+    expect(label.text()).toContain('Bloque 1 de 2')
+    expect(label.text()).toContain('Preparación')
+    expect(wrapper.findAll('.train-view__progress-segment')).toHaveLength(2)
+  })
+
+  it('no muestra etiqueta de bloque en sesiones v3 sin blockType', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="block-label"]').exists()).toBe(false)
+    expect(wrapper.findAll('.train-view__progress-segment')).toHaveLength(0)
+  })
+
   it('muestra el paso de descanso cuando el paso actual es rest', async () => {
     trainingService.start.mockResolvedValue(startResponse([restStep({ position: 0 })]))
     const wrapper = mountView()

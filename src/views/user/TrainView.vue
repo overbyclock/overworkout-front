@@ -12,8 +12,29 @@
       </header>
 
       <div v-if="store.status === 'active'" class="train-view__progress">
-        <div class="train-view__progress-fill" :style="{ width: `${store.progress * 100}%` }" />
+        <template v-if="store.hasBlocks">
+          <div
+            v-for="b in store.blockProgress"
+            :key="b.number"
+            class="train-view__progress-segment"
+            :class="{ 'is-active': b.active, 'is-done': b.total > 0 && b.done === b.total }"
+          >
+            <div
+              class="train-view__progress-fill"
+              :style="{ width: `${b.total ? (b.done / b.total) * 100 : 0}%` }"
+            />
+          </div>
+        </template>
+        <div v-else class="train-view__progress-fill" :style="{ width: `${store.progress * 100}%` }" />
       </div>
+      <p
+        v-if="store.status === 'active' && store.hasBlocks && store.currentBlock"
+        class="train-view__block-label"
+        data-testid="block-label"
+      >
+        Bloque {{ store.currentBlock.number }} de {{ store.currentBlock.totalBlocks }}
+        <template v-if="store.currentBlock.name"> — {{ store.currentBlock.name }}</template>
+      </p>
 
       <main class="train-view__content">
         <div v-if="store.status === 'loading'" class="train-view__state">
@@ -274,12 +295,28 @@ onUnmounted(() => {
 .train-view__progress {
   height: 4px;
   background: var(--surface-secondary);
+  display: flex;
+  gap: 4px;
+}
+
+.train-view__progress-segment {
+  flex: 1;
+  height: 100%;
+  background: var(--surface-secondary);
 }
 
 .train-view__progress-fill {
   height: 100%;
   background: var(--color-primary);
   transition: width 0.3s var(--ease-out);
+}
+
+.train-view__block-label {
+  margin: 0;
+  padding: var(--space-2) var(--space-5) 0;
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  text-align: center;
 }
 
 .train-view__content {
