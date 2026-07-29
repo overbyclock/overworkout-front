@@ -1,6 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import PlayerExerciseStep from '../PlayerExerciseStep.vue'
+
+vi.mock('@/services/exercises', () => ({
+  exerciseService: {
+    getById: vi.fn().mockResolvedValue({
+      id: 10,
+      name: 'Wall Push Up',
+      movementStandards: 'Cuerpo en línea recta de cabeza a talones',
+      commonFaults: ['Dejar caer las caderas', 'No bajar el pecho'],
+    }),
+  },
+}))
 
 const repStep = () => ({
   id: 1,
@@ -18,6 +29,10 @@ const repStep = () => ({
     totalLaps: 1,
     blockNumber: 1,
     totalBlocks: 1,
+    blockType: 'principal',
+    blockName: 'Fuerza — Empuje',
+    notes: 'Rango 8-10 reps',
+    media: 'https://img.test/x.jpg',
   },
 })
 
@@ -37,6 +52,31 @@ const timedStep = () => ({
     totalLaps: 1,
     blockNumber: 1,
     totalBlocks: 1,
+    blockType: 'principal',
+    blockName: 'Fuerza — Empuje',
+    notes: 'Rango 8-10 reps',
+    media: 'https://img.test/x.jpg',
+  },
+})
+
+const mobilityStep = () => ({
+  id: 7,
+  position: 0,
+  type: 'exercise',
+  status: 'pending',
+  payload: {
+    exerciseId: 12,
+    exerciseName: 'Rotaciones de hombro',
+    setNumber: 1,
+    totalSets: 1,
+    reps: 10,
+    durationSeconds: null,
+    lapNumber: 1,
+    totalLaps: 1,
+    blockNumber: 1,
+    totalBlocks: 1,
+    blockType: 'preparacion',
+    blockName: 'Preparación y movilidad',
   },
 })
 
@@ -149,5 +189,50 @@ describe('PlayerExerciseStep (tiempo)', () => {
 
     expect(wrapper.text()).toContain('Terminar antes')
     expect(wrapper.emitted('complete')).toHaveLength(1)
+  })
+})
+
+describe('PlayerExerciseStep (v4: bloque, notas, media y guía)', () => {
+  it('muestra el chip con el nombre del bloque', () => {
+    const wrapper = mountStep({ step: repStep() })
+    expect(wrapper.get('[data-testid="block-chip"]').text()).toContain('Fuerza — Empuje')
+  })
+
+  it('marca el bloque de movilidad con la clase modificadora', () => {
+    const wrapper = mountStep({ step: mobilityStep() })
+    expect(wrapper.get('[data-testid="block-chip"]').classes()).toContain(
+      'player-step__block--movilidad',
+    )
+  })
+
+  it('muestra las notas del ejercicio', () => {
+    const wrapper = mountStep({ step: repStep() })
+    expect(wrapper.get('[data-testid="exercise-notes"]').text()).toContain('Rango 8-10 reps')
+  })
+
+  it('muestra el resumen de la ficha (estándar + primer error común)', async () => {
+    const wrapper = mountStep({ step: repStep() })
+    await flushPromises()
+    const items = wrapper.get('[data-testid="guide-highlights"]').findAll('li')
+    expect(items[0].text()).toContain('línea recta')
+    expect(items[1].text()).toContain('Dejar caer las caderas')
+  })
+
+  it('muestra la media del ejercicio si existe', () => {
+    const wrapper = mountStep({ step: repStep() })
+    expect(wrapper.get('[data-testid="exercise-media"]').attributes('src')).toBe(
+      'https://img.test/x.jpg',
+    )
+  })
+
+  it('no rompe con payload v3 (sin blockType ni notes)', () => {
+    const v3 = repStep()
+    delete v3.payload.blockType
+    delete v3.payload.blockName
+    delete v3.payload.notes
+    delete v3.payload.media
+    const wrapper = mountStep({ step: v3 })
+    expect(wrapper.find('[data-testid="block-chip"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="exercise-notes"]').exists()).toBe(false)
   })
 })

@@ -13,6 +13,31 @@
     <h2 v-else class="player-step__name">{{ step.payload.exerciseName }}</h2>
     <p class="player-step__meta">{{ metaText }}</p>
 
+    <p
+      v-if="step.payload.blockName"
+      class="player-step__block"
+      :class="{ 'player-step__block--movilidad': step.payload.blockType === 'preparacion' }"
+      data-testid="block-chip"
+    >
+      {{ step.payload.blockType === 'preparacion' ? 'Movilidad · ' : '' }}{{ step.payload.blockName }}
+    </p>
+
+    <img
+      v-if="step.payload.media"
+      :src="step.payload.media"
+      :alt="step.payload.exerciseName"
+      class="player-step__media"
+      data-testid="exercise-media"
+    >
+
+    <p v-if="step.payload.notes" class="player-step__notes" data-testid="exercise-notes">
+      {{ step.payload.notes }}
+    </p>
+
+    <ul v-if="guideHighlights.length" class="player-step__guide" data-testid="guide-highlights">
+      <li v-for="(h, i) in guideHighlights" :key="i">{{ h }}</li>
+    </ul>
+
     <!-- Ejercicio por repeticiones -->
     <div v-if="isRepBased" class="player-step__dose">
       <div class="player-step__dose-value" data-testid="dose-reps">{{ step.payload.reps }}</div>
@@ -69,9 +94,13 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import ProgressRing from '@/components/mobile/ProgressRing.vue'
 import { useCountdown } from '@/composables/useCountdown'
+import { exerciseService } from '@/services/exercises'
+
+// Caché a nivel de módulo: la ficha se pide una vez por ejercicio y sesión
+const exerciseCache = new Map()
 
 const props = defineProps({
   step: { type: Object, required: true },
@@ -82,6 +111,28 @@ const props = defineProps({
 const emit = defineEmits(['complete', 'skip-exercise', 'back', 'show-guide'])
 
 const isRepBased = computed(() => props.step.payload.durationSeconds == null)
+
+const guide = ref(null)
+
+const guideHighlights = computed(() => {
+  const g = guide.value
+  if (!g) return []
+  const items = []
+  if (typeof g.movementStandards === 'string' && g.movementStandards) items.push(g.movementStandards)
+  if (Array.isArray(g.commonFaults) && g.commonFaults.length) items.push(`Evita: ${g.commonFaults[0]}`)
+  return items
+})
+
+onMounted(async () => {
+  const id = props.step.payload.exerciseId
+  if (!id) return
+  try {
+    if (!exerciseCache.has(id)) exerciseCache.set(id, exerciseService.getById(id))
+    guide.value = await exerciseCache.get(id)
+  } catch {
+    // El resumen inline es opcional; la guía completa sigue disponible en el sheet
+  }
+})
 
 const metaText = computed(() => {
   const p = props.step.payload
@@ -132,6 +183,50 @@ const nextStepText = computed(() => {
   font-size: var(--font-sm);
   color: var(--text-muted);
   margin: 0;
+}
+
+.player-step__block {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-xs);
+  font-weight: var(--font-bold);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.player-step__block--movilidad {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.player-step__media {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.player-step__notes {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.player-step__guide {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .player-step__dose-value {
