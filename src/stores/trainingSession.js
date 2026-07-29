@@ -32,12 +32,13 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
   )
   const hasError = computed(() => !!error.value)
 
-  // Bloques v4 derivados de los pasos de ejercicio (los rests no llevan blockNumber)
+  // Bloques v4 derivados de los pasos de ejercicio (los rests no llevan blockNumber;
+  // en v3 los ejercicios llevan blockNumber pero blockType a null → sin bloques)
   const blocks = computed(() => {
     const byBlock = new Map()
     for (const s of steps.value) {
       const n = s.payload?.blockNumber
-      if (!n) continue
+      if (!n || !s.payload.blockType) continue
       if (!byBlock.has(n)) {
         byBlock.set(n, {
           number: n,

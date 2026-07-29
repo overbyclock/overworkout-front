@@ -302,23 +302,23 @@ describe('TrainingSession Store', () => {
 
   it('degrada a sin bloques cuando los pasos no llevan blockType (v3)', () => {
     const store = useTrainingSessionStore()
-    store.steps = [
-      makeExerciseStep({
-        payload: {
-          exerciseId: 10,
-          exerciseName: 'Wall Push Up',
-          setNumber: 1,
-          totalSets: 2,
-          reps: 10,
-          durationSeconds: null,
-          lapNumber: 1,
-          totalLaps: 1,
-        },
-      }),
-      makeRestStep(),
-    ]
+    store.steps = [makeExerciseStep(), makeRestStep()]
 
+    expect(store.blocks).toEqual([])
     expect(store.hasBlocks).toBe(false)
     expect(store.currentBlock).toBeNull()
+    expect(store.blockProgress).toEqual([])
+  })
+
+  it('blockProgress expone done, total y active por bloque', () => {
+    const store = useTrainingSessionStore()
+    const steps = v4Steps()
+    steps[0] = { ...steps[0], status: 'completed', completedAt: '2026-07-29T10:00:00+00:00' }
+    store.steps = steps
+    store.currentPosition = 2
+
+    expect(store.blockProgress).toHaveLength(2)
+    expect(store.blockProgress[0]).toMatchObject({ number: 1, total: 1, done: 1, active: false })
+    expect(store.blockProgress[1]).toMatchObject({ number: 2, total: 1, done: 0, active: true })
   })
 })
