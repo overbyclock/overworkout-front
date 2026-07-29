@@ -10,6 +10,22 @@ const restStep = (reason = 'between_sets') => ({
   payload: { restSeconds: 90, reason, nextExerciseName: 'Knee Push Up' },
 })
 
+const afterBlockStep = () => ({
+  id: 5,
+  position: 4,
+  type: 'rest',
+  status: 'pending',
+  payload: {
+    restSeconds: 60,
+    reason: 'after_block',
+    nextExerciseName: 'Flexiones',
+    nextBlockNumber: 2,
+    nextBlockType: 'principal',
+    nextBlockName: 'Fuerza — Empuje',
+    nextBlockDescription: 'Trabajo de empuje del nivel',
+  },
+})
+
 const exerciseNext = () => ({
   id: 3,
   position: 2,
@@ -130,5 +146,31 @@ describe('PlayerRestStep', () => {
 
     expect(wrapper.find('[data-testid="rest-next"]').text()).toContain('otro descanso')
     expect(wrapper.find('[data-testid="rest-next-link"]').exists()).toBe(false)
+  })
+
+  it('muestra la tarjeta del siguiente bloque en descansos after_block', () => {
+    const wrapper = mountRest({ step: afterBlockStep(), nextStep: null, busy: false })
+
+    const card = wrapper.get('[data-testid="next-block"]')
+    expect(card.text()).toContain('Siguiente: Bloque 2 — Fuerza — Empuje')
+    expect(card.text()).toContain('Trabajo de empuje del nivel')
+  })
+
+  it('omite la descripción si viene a null', () => {
+    const step = afterBlockStep()
+    step.payload.nextBlockDescription = null
+    const wrapper = mountRest({ step, nextStep: null, busy: false })
+
+    const card = wrapper.get('[data-testid="next-block"]')
+    expect(card.text()).toContain('Siguiente: Bloque 2')
+    expect(card.find('[data-testid="next-block-desc"]').exists()).toBe(false)
+  })
+
+  it('no muestra tarjeta en descansos after_block sin metadatos (v3)', () => {
+    const step = restStep('after_block')
+    const wrapper = mountRest({ step, nextStep: null, busy: false })
+
+    expect(wrapper.text()).toContain('entre bloques')
+    expect(wrapper.find('[data-testid="next-block"]').exists()).toBe(false)
   })
 })

@@ -26,6 +26,23 @@
       <b v-else>{{ nextText }}</b>
     </div>
 
+    <div
+      v-if="showNextBlock"
+      class="player-rest__next-block"
+      data-testid="next-block"
+    >
+      <p class="player-rest__next-block-title">
+        Siguiente: Bloque {{ step.payload.nextBlockNumber }} — {{ step.payload.nextBlockName }}
+      </p>
+      <p
+        v-if="step.payload.nextBlockDescription"
+        class="player-rest__next-block-desc"
+        data-testid="next-block-desc"
+      >
+        {{ step.payload.nextBlockDescription }}
+      </p>
+    </div>
+
     <div class="player-rest__chips">
       <button class="player-rest__chip" data-testid="add-15" @click="addTime(15)">+15s</button>
       <button class="player-rest__chip" data-testid="add-30" @click="addTime(30)">+30s</button>
@@ -73,6 +90,10 @@ const REASON_TEXTS = {
 }
 
 const reasonText = computed(() => REASON_TEXTS[props.step.payload.reason] ?? 'Descanso')
+
+const showNextBlock = computed(
+  () => props.step.payload.reason === 'after_block' && !!props.step.payload.nextBlockName,
+)
 
 const { remaining, total, start, addTime } = useCountdown({ onDone: () => emit('complete') })
 const elapsed = computed(() => total.value - remaining.value)
@@ -160,6 +181,28 @@ const nextExerciseId = computed(() => {
   cursor: pointer;
   text-decoration: underline dotted;
   text-underline-offset: 3px;
+}
+
+.player-rest__next-block {
+  width: 100%;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+}
+
+.player-rest__next-block-title {
+  margin: 0;
+  font-size: var(--font-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.player-rest__next-block-desc {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
 }
 
 .player-rest__chips {
