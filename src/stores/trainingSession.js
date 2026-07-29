@@ -32,6 +32,40 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
   )
   const hasError = computed(() => !!error.value)
 
+  // Bloques v4 derivados de los pasos de ejercicio (los rests no llevan blockNumber)
+  const blocks = computed(() => {
+    const byBlock = new Map()
+    for (const s of steps.value) {
+      const n = s.payload?.blockNumber
+      if (!n) continue
+      if (!byBlock.has(n)) {
+        byBlock.set(n, {
+          number: n,
+          type: s.payload.blockType ?? null,
+          name: s.payload.blockName ?? null,
+          totalBlocks: s.payload.totalBlocks ?? null,
+          positions: [],
+        })
+      }
+      if (s.type === 'exercise') byBlock.get(n).positions.push(s.position)
+    }
+    return [...byBlock.values()].sort((a, b) => a.number - b.number)
+  })
+
+  const hasBlocks = computed(() => blocks.value.some((b) => b.type))
+
+  const currentBlock = computed(
+    () => blocks.value.find((b) => b.positions.includes(currentPosition.value)) ?? null,
+  )
+
+  const blockProgress = computed(() =>
+    blocks.value.map((b) => {
+      const blockSteps = steps.value.filter((s) => b.positions.includes(s.position))
+      const done = blockSteps.filter((s) => s.status !== 'pending').length
+      return { ...b, total: blockSteps.length, done, active: b.positions.includes(currentPosition.value) }
+    }),
+  )
+
   // Actions
   const start = async (id) => {
     status.value = 'loading'
@@ -151,6 +185,10 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
     progress,
     noPendingSteps,
     hasError,
+    blocks,
+    hasBlocks,
+    currentBlock,
+    blockProgress,
 
     // Actions
     start,

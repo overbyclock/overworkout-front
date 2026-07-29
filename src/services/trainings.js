@@ -51,6 +51,11 @@ export const trainingService = {
     return response.data
   },
 
+  async getNext() {
+    const response = await apiClient.get(API_ENDPOINTS.TRAININGS.NEXT)
+    return response.data
+  },
+
   handleError(error) {
     if (error.response) {
       const message = error.response.data?.message || 'Error en el servidor'

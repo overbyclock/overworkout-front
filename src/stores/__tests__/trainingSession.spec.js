@@ -70,6 +70,51 @@ const threeSteps = () => [
   }),
 ]
 
+const v4Steps = () => [
+  makeExerciseStep({
+    id: 1,
+    position: 0,
+    payload: {
+      exerciseId: 10,
+      exerciseName: 'Movilidad de hombro',
+      setNumber: 1,
+      totalSets: 1,
+      reps: 10,
+      durationSeconds: null,
+      lapNumber: 1,
+      totalLaps: 1,
+      blockNumber: 1,
+      totalBlocks: 2,
+      blockType: 'preparacion',
+      blockName: 'Preparación y movilidad',
+    },
+  }),
+  makeRestStep({ id: 2, position: 1 }),
+  makeExerciseStep({
+    id: 3,
+    position: 2,
+    payload: {
+      exerciseId: 11,
+      exerciseName: 'Flexiones',
+      setNumber: 1,
+      totalSets: 3,
+      reps: 8,
+      durationSeconds: null,
+      lapNumber: 1,
+      totalLaps: 1,
+      blockNumber: 2,
+      totalBlocks: 2,
+      blockType: 'principal',
+      blockName: 'Fuerza — Empuje',
+    },
+  }),
+  makeRestStep({
+    id: 4,
+    position: 3,
+    payload: { restSeconds: 60, reason: 'after_block', nextExerciseName: null },
+  }),
+]
+
 const startResponse = () => ({
   message: 'Sesión iniciada correctamente',
   log: { id: 99, training: { id: 42, name: 'Sesión A' }, xpEarned: 0 },
@@ -242,5 +287,38 @@ describe('TrainingSession Store', () => {
     expect(store.logId).toBeNull()
     expect(store.steps).toEqual([])
     expect(store.status).toBe('idle')
+  })
+
+  it('deriva los bloques desde los pasos de ejercicio', () => {
+    const store = useTrainingSessionStore()
+    store.steps = v4Steps()
+    store.currentPosition = 2
+
+    expect(store.blocks).toHaveLength(2)
+    expect(store.blocks[0]).toMatchObject({ number: 1, type: 'preparacion', name: 'Preparación y movilidad' })
+    expect(store.hasBlocks).toBe(true)
+    expect(store.currentBlock.number).toBe(2)
+  })
+
+  it('degrada a sin bloques cuando los pasos no llevan blockType (v3)', () => {
+    const store = useTrainingSessionStore()
+    store.steps = [
+      makeExerciseStep({
+        payload: {
+          exerciseId: 10,
+          exerciseName: 'Wall Push Up',
+          setNumber: 1,
+          totalSets: 2,
+          reps: 10,
+          durationSeconds: null,
+          lapNumber: 1,
+          totalLaps: 1,
+        },
+      }),
+      makeRestStep(),
+    ]
+
+    expect(store.hasBlocks).toBe(false)
+    expect(store.currentBlock).toBeNull()
   })
 })
