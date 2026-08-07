@@ -1,5 +1,11 @@
 <template>
   <div class="session-block">
+    <!-- Cabecera del bloque (nombre + descripción desde API) -->
+    <div v-if="block?.title" class="block-header">
+      <div class="block-header__title">{{ block.title }}</div>
+      <div v-if="block?.description" class="block-header__desc">{{ block.description }}</div>
+    </div>
+
     <!-- Info de descansos / banner de tipo de sesión -->
     <div v-if="block?.isCircuit" class="circuit-banner">
       <div class="circuit-banner__main">
@@ -83,11 +89,11 @@
       </div>
     </div>
 
-    <!-- Descanso entre bloques / rondas -->
+    <!-- Descanso al terminar el bloque (antes del siguiente) -->
     <div v-if="block.restAfterBlock" class="block-rest-footer">
       <q-icon name="pause" size="16px" />
       <span>
-        Descanso entre rondas
+        Descanso entre bloques
         <span class="block-rest-time">({{ block.restAfterBlock }})</span>
       </span>
       <q-icon name="pause" size="16px" />
@@ -108,6 +114,25 @@ const searchVideo = (query) => {
 </script>
 
 <style scoped>
+/* ===== Cabecera del bloque ===== */
+.block-header {
+  margin-bottom: 14px;
+}
+
+.block-header__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ff8f38;
+  letter-spacing: 0.02em;
+}
+
+.block-header__desc {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 /* ===== Banners de tipo de sesión ===== */
 .circuit-banner {
   background: rgba(0, 0, 0, 0.25);

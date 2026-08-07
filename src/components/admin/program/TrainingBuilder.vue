@@ -452,7 +452,7 @@ const estimatedDuration = computed(() => {
 
 const previewBlocks = computed(() =>
   form.value.rounds.map((r, idx) => ({
-    name: `Ronda ${idx + 1}`,
+    name: `Bloque ${idx + 1}`,
     isCircuit: r.round > 1,
     circuitConfig: {
       rounds: r.round,

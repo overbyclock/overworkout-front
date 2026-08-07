@@ -162,7 +162,10 @@ function mapRoundToBlock(round, isCircuit, blockIndex) {
   }
 
   return {
-    name: `Ronda ${blockIndex + 1}`,
+    name: `Bloque ${blockIndex + 1}`,
+    title: round?.name || null,
+    description: round?.description || null,
+    blockType: round?.blockType || null,
     isCircuit,
     circuitConfig,
     exercises,
