@@ -100,9 +100,11 @@ export const userProfileService = {
 
   /**
    * Obtiene el siguiente entrenamiento pendiente o el que se puede continuar.
+   * El backend envuelve la sesión en { message, session }, por lo que extraemos
+   * directamente el objeto de sesión o null si no hay ninguna pendiente.
    */
   async getNextTraining() {
     const response = await apiClient.get(API_ENDPOINTS.TRAININGS.NEXT)
-    return response.data
+    return response.data?.session ?? null
   },
 }

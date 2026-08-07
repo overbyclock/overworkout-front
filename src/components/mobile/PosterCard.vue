@@ -186,6 +186,8 @@ const metaLine = computed(() => {
 .poster-card__content {
   position: relative;
   z-index: 2;
+  /* El contenido no intercepta clicks: caen sobre el botón de acción full-card */
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -228,6 +230,8 @@ const metaLine = computed(() => {
 .poster-card__favorite {
   position: relative;
   z-index: 3;
+  /* Rehabilita el click dentro del contenido con pointer-events: none */
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
