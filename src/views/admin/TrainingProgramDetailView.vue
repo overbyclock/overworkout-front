@@ -67,9 +67,18 @@
             @duplicate="duplicateLevel"
             @manage-weeks="manageLevelWeeks"
             @manage-trainings="manageLevelTrainings"
+            @toggle-level="onToggleLevel"
           >
             <template #level-detail="{ level }">
-              <LevelDetail :level="level" :level-data="getLevelData(level.levelNumber)" />
+              <div v-if="isLevelLoading(level.id)" class="level-loading">
+                <q-spinner size="30px" color="primary" />
+                <p>Cargando detalle del nivel...</p>
+              </div>
+              <div v-else-if="hasLevelError(level.id)" class="level-error">
+                <p>Error al cargar el detalle del nivel.</p>
+                <q-btn flat color="primary" label="Reintentar" @click="onToggleLevel(level)" />
+              </div>
+              <LevelDetail v-else :level="level" :level-data="getLevelData(level.levelNumber)" />
             </template>
           </LevelsTab>
 
@@ -135,6 +144,7 @@ import {
   programAchievementService,
 } from '@/services'
 import { adaptApiLevelToLegacy } from '@/utils/api-adapters'
+import { useLevelDetails } from '@/composables/useLevelDetails'
 
 const $q = useQuasar()
 const route = useRoute()
@@ -143,6 +153,8 @@ const router = useRouter()
 const loading = ref(true)
 const program = ref(null)
 const activeTab = ref('levels')
+
+const { levelDetails, loadingLevels, errorLevels, loadLevelDetail } = useLevelDetails()
 
 // Nivel actual del usuario (mock - en producción vendría del store de usuario)
 const currentUserLevel = computed(() => {
@@ -181,10 +193,21 @@ const switchVersion = (version) => {
 }
 
 const getLevelData = (levelNumber) => {
+  // Usar detalle completo cacheado si se ha cargado perezosamente
+  if (levelDetails.value[levelNumber]) {
+    return levelDetails.value[levelNumber]
+  }
   const apiLevel = program.value?.levels?.find((l) => l.levelNumber === levelNumber)
   if (!apiLevel) return null
   return adaptApiLevelToLegacy(apiLevel)
 }
+
+const onToggleLevel = async (level) => {
+  await loadLevelDetail(level)
+}
+
+const isLevelLoading = (levelId) => Boolean(loadingLevels.value[levelId])
+const hasLevelError = (levelId) => Boolean(errorLevels.value[levelId])
 
 const totalSkills = computed(() => {
   if (!program.value?.levels) return 0
@@ -537,6 +560,17 @@ onMounted(fetchProgram)
   height: 3px;
   background: #ff8f38;
   border-radius: 3px 3px 0 0;
+}
+
+.level-loading,
+.level-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  gap: 12px;
+  color: #8b949e;
 }
 
 .not-found {

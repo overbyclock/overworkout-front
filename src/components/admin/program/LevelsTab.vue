@@ -106,12 +106,22 @@ defineProps({
   levels: { type: Array, required: true },
 })
 
-defineEmits(['add', 'edit', 'duplicate', 'manage-weeks', 'manage-trainings'])
+const emit = defineEmits([
+  'add',
+  'edit',
+  'duplicate',
+  'manage-weeks',
+  'manage-trainings',
+  'toggle-level',
+])
 
 const expandedLevel = ref(null)
 
 const toggleLevel = (level) => {
   expandedLevel.value = expandedLevel.value === level.id ? null : level.id
+  if (expandedLevel.value === level.id) {
+    emit('toggle-level', level)
+  }
 }
 </script>
 
