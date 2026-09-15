@@ -40,6 +40,20 @@
         <template v-if="store.currentBlock.name"> — {{ store.currentBlock.name }}</template>
       </p>
 
+      <div v-if="store.status === 'active'" class="train-view__autoplay">
+        <button
+          type="button"
+          class="train-view__autoplay-toggle"
+          :class="{ 'is-on': autoPlay }"
+          data-testid="autoplay-toggle"
+          :aria-pressed="autoPlay"
+          @click="setAutoPlay(!autoPlay)"
+        >
+          <q-icon :name="autoPlay ? 'bolt' : 'touch_app'" size="16px" />
+          {{ autoPlay ? 'Automático' : 'Manual' }}
+        </button>
+      </div>
+
       <main class="train-view__content">
         <div v-if="store.status === 'loading'" class="train-view__state">
           <q-spinner color="primary" size="48px" />
@@ -125,6 +139,7 @@ import { useUserStatsStore } from '@/stores/userStats'
 import { exerciseService } from '@/services/exercises'
 import { extractErrorMessage } from '@/utils/api-helpers'
 import { useWakeLock } from '@/composables/useWakeLock'
+import { usePlayerSettings } from '@/composables/usePlayerSettings'
 import PlayerExerciseStep from '@/components/mobile/player/PlayerExerciseStep.vue'
 import PlayerRestStep from '@/components/mobile/player/PlayerRestStep.vue'
 import PlayerSummary from '@/components/mobile/player/PlayerSummary.vue'
@@ -137,6 +152,7 @@ const $q = useQuasar()
 const store = useTrainingSessionStore()
 const userStatsStore = useUserStatsStore()
 const wakeLock = useWakeLock()
+const { autoPlay, setAutoPlay } = usePlayerSettings()
 
 const sessionId = computed(() => Number(route.params.sessionId))
 
@@ -353,6 +369,31 @@ onUnmounted(() => {
   font-size: var(--font-sm);
   color: var(--text-secondary);
   text-align: center;
+}
+
+.train-view__autoplay {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2) var(--space-5) 0;
+}
+
+.train-view__autoplay-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full, 999px);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-xs);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.train-view__autoplay-toggle.is-on {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .train-view__content {

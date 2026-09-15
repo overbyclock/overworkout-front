@@ -4,12 +4,25 @@
     <p class="player-step__meta">{{ reasonText }}</p>
 
     <div class="player-step__timer">
-      <ProgressRing :value="elapsed" :max="total" :size="180" :stroke-width="10">
-        <div class="player-step__timer-content">
-          <b data-testid="rest-remaining">{{ formattedRemaining }}</b>
-          <span>de {{ formattedTotal }}</span>
-        </div>
-      </ProgressRing>
+      <button
+        type="button"
+        class="player-step__timer-toggle"
+        data-testid="rest-toggle"
+        :aria-label="isRunning ? 'Pausar' : 'Reanudar'"
+        @click="toggleTimer"
+      >
+        <ProgressRing :value="elapsed" :max="total" :size="180" :stroke-width="10">
+          <div class="player-step__timer-content">
+            <b data-testid="rest-remaining">{{ formattedRemaining }}</b>
+            <span>de {{ formattedTotal }}</span>
+            <q-icon
+              :name="isRunning ? 'pause' : 'play_arrow'"
+              size="28px"
+              class="player-step__timer-icon"
+            />
+          </div>
+        </ProgressRing>
+      </button>
     </div>
 
     <div v-if="nextText" class="player-step__next" data-testid="rest-next">
@@ -26,11 +39,7 @@
       <b v-else>{{ nextText }}</b>
     </div>
 
-    <div
-      v-if="showNextBlock"
-      class="player-rest__next-block"
-      data-testid="next-block"
-    >
+    <div v-if="showNextBlock" class="player-rest__next-block" data-testid="next-block">
       <p class="player-rest__next-block-title">
         Siguiente: Bloque {{ step.payload.nextBlockNumber }} — {{ step.payload.nextBlockName }}
       </p>
@@ -95,8 +104,18 @@ const showNextBlock = computed(
   () => props.step.payload.reason === 'after_block' && !!props.step.payload.nextBlockName,
 )
 
-const { remaining, total, start, addTime } = useCountdown({ onDone: () => emit('complete') })
+const { remaining, total, isRunning, start, pause, resume, addTime } = useCountdown({
+  onDone: () => emit('complete'),
+})
 const elapsed = computed(() => total.value - remaining.value)
+
+const toggleTimer = () => {
+  if (isRunning.value) {
+    pause()
+  } else {
+    resume()
+  }
+}
 
 // Arranca en setup (no en onMounted) para que el primer render ya muestre el tiempo completo
 start(props.step.payload.restSeconds)
@@ -158,6 +177,19 @@ const nextExerciseId = computed(() => {
 .player-step__timer-content span {
   font-size: var(--font-xs);
   color: var(--text-muted);
+}
+
+.player-step__timer-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.player-step__timer-icon {
+  color: var(--color-primary);
+  margin-top: var(--space-1);
 }
 
 .player-step__next {

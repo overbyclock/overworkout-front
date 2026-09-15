@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import PlayerExerciseStep from '../PlayerExerciseStep.vue'
+import { usePlayerSettings } from '@/composables/usePlayerSettings'
 
 vi.mock('@/services/exercises', () => ({
   exerciseService: {
@@ -158,6 +159,7 @@ describe('PlayerExerciseStep (reps)', () => {
 describe('PlayerExerciseStep (tiempo)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
+    usePlayerSettings().setAutoPlay(true)
   })
 
   afterEach(() => {
@@ -188,6 +190,61 @@ describe('PlayerExerciseStep (tiempo)', () => {
     await wrapper.find('[data-testid="btn-complete"]').trigger('click')
 
     expect(wrapper.text()).toContain('Terminar antes')
+    expect(wrapper.emitted('complete')).toHaveLength(1)
+  })
+
+  it('pausa la cuenta al pulsar el timer y la reanuda al pulsar de nuevo', async () => {
+    const wrapper = mountStep({ step: timedStep(), nextStep: null, busy: false })
+
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(wrapper.find('[data-testid="timer-remaining"]').text()).toBe('0:25')
+
+    await wrapper.find('[data-testid="timer-toggle"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(wrapper.find('[data-testid="timer-remaining"]').text()).toBe('0:25')
+
+    await wrapper.find('[data-testid="timer-toggle"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(wrapper.find('[data-testid="timer-remaining"]').text()).toBe('0:20')
+  })
+})
+
+describe('PlayerExerciseStep (tiempo, modo manual)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    usePlayerSettings().setAutoPlay(false)
+  })
+
+  afterEach(() => {
+    usePlayerSettings().setAutoPlay(true)
+    vi.useRealTimers()
+  })
+
+  it('no arranca la cuenta: espera a que el usuario pulse play', async () => {
+    const wrapper = mountStep({ step: timedStep(), nextStep: null, busy: false })
+
+    expect(wrapper.find('[data-testid="timer-remaining"]').text()).toBe('0:30')
+
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(wrapper.find('[data-testid="timer-remaining"]').text()).toBe('0:30')
+    expect(wrapper.emitted('complete') ?? []).toHaveLength(0)
+  })
+
+  it('arranca al pulsar play sobre el timer', async () => {
+    const wrapper = mountStep({ step: timedStep(), nextStep: null, busy: false })
+
+    await wrapper.find('[data-testid="timer-toggle"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(5000)
+
+    expect(wrapper.find('[data-testid="timer-remaining"]').text()).toBe('0:25')
+  })
+
+  it('completa automáticamente al llegar a 0 tras el play manual', async () => {
+    const wrapper = mountStep({ step: timedStep(), nextStep: null, busy: false })
+
+    await wrapper.find('[data-testid="timer-toggle"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(30500)
+
     expect(wrapper.emitted('complete')).toHaveLength(1)
   })
 })

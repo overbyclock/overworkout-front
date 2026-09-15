@@ -19,7 +19,8 @@
       :class="{ 'player-step__block--movilidad': step.payload.blockType === 'preparacion' }"
       data-testid="block-chip"
     >
-      {{ step.payload.blockType === 'preparacion' ? 'Movilidad · ' : '' }}{{ step.payload.blockName }}
+      {{ step.payload.blockType === 'preparacion' ? 'Movilidad · ' : ''
+      }}{{ step.payload.blockName }}
     </p>
 
     <img
@@ -28,7 +29,7 @@
       :alt="step.payload.exerciseName"
       class="player-step__media"
       data-testid="exercise-media"
-    >
+    />
 
     <p v-if="step.payload.notes" class="player-step__notes" data-testid="exercise-notes">
       {{ step.payload.notes }}
@@ -46,17 +47,37 @@
 
     <!-- Ejercicio por tiempo -->
     <div v-else class="player-step__timer">
-      <ProgressRing
-        :value="elapsed"
-        :max="step.payload.durationSeconds"
-        :size="160"
-        :stroke-width="10"
+      <button
+        type="button"
+        class="player-step__timer-toggle"
+        data-testid="timer-toggle"
+        :aria-label="isRunning ? 'Pausar' : 'Empezar'"
+        @click="toggleTimer"
       >
-        <div class="player-step__timer-content">
-          <b data-testid="timer-remaining">{{ formattedRemaining }}</b>
-          <span>de {{ formattedTotal }}</span>
-        </div>
-      </ProgressRing>
+        <ProgressRing
+          :value="elapsed"
+          :max="step.payload.durationSeconds"
+          :size="160"
+          :stroke-width="10"
+        >
+          <div class="player-step__timer-content">
+            <b data-testid="timer-remaining">{{ formattedRemaining }}</b>
+            <span>de {{ formattedTotal }}</span>
+            <q-icon
+              :name="isRunning ? 'pause' : 'play_arrow'"
+              size="28px"
+              class="player-step__timer-icon"
+            />
+          </div>
+        </ProgressRing>
+      </button>
+      <p
+        v-if="!isRunning && elapsed === 0"
+        class="player-step__timer-hint"
+        data-testid="timer-hint"
+      >
+        Toca ▶ cuando estés listo
+      </p>
     </div>
 
     <div v-if="nextStepText" class="player-step__next" data-testid="next-up">
@@ -97,6 +118,7 @@
 import { computed, onMounted, ref } from 'vue'
 import ProgressRing from '@/components/mobile/ProgressRing.vue'
 import { useCountdown } from '@/composables/useCountdown'
+import { usePlayerSettings } from '@/composables/usePlayerSettings'
 import { exerciseService } from '@/services/exercises'
 
 // Caché a nivel de módulo: la ficha se pide una vez por ejercicio y sesión
@@ -112,14 +134,18 @@ const emit = defineEmits(['complete', 'skip-exercise', 'back', 'show-guide'])
 
 const isRepBased = computed(() => props.step.payload.durationSeconds == null)
 
+const { autoPlay } = usePlayerSettings()
+
 const guide = ref(null)
 
 const guideHighlights = computed(() => {
   const g = guide.value
   if (!g) return []
   const items = []
-  if (typeof g.movementStandards === 'string' && g.movementStandards) items.push(g.movementStandards)
-  if (Array.isArray(g.commonFaults) && g.commonFaults.length) items.push(`Evita: ${g.commonFaults[0]}`)
+  if (typeof g.movementStandards === 'string' && g.movementStandards)
+    items.push(g.movementStandards)
+  if (Array.isArray(g.commonFaults) && g.commonFaults.length)
+    items.push(`Evita: ${g.commonFaults[0]}`)
   return items
 })
 
@@ -141,12 +167,26 @@ const metaText = computed(() => {
   return parts.join(' · ')
 })
 
-const { remaining, total, start } = useCountdown({ onDone: () => emit('complete') })
+const { remaining, total, isRunning, start, prime, pause, resume } = useCountdown({
+  onDone: () => emit('complete'),
+})
 const elapsed = computed(() => total.value - remaining.value)
+
+const toggleTimer = () => {
+  if (isRunning.value) {
+    pause()
+  } else {
+    resume()
+  }
+}
 
 // Arranca en setup (no en onMounted) para que el primer render ya muestre el tiempo completo
 if (!isRepBased.value) {
-  start(props.step.payload.durationSeconds)
+  if (autoPlay.value) {
+    start(props.step.payload.durationSeconds)
+  } else {
+    prime(props.step.payload.durationSeconds)
+  }
 }
 
 const formatTime = (seconds) =>
@@ -256,6 +296,25 @@ const nextStepText = computed(() => {
 .player-step__timer-content span {
   font-size: var(--font-xs);
   color: var(--text-muted);
+}
+
+.player-step__timer-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.player-step__timer-icon {
+  color: var(--color-primary);
+  margin-top: var(--space-1);
+}
+
+.player-step__timer-hint {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  margin: 0;
 }
 
 .player-step__next {

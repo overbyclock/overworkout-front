@@ -173,4 +173,19 @@ describe('PlayerRestStep', () => {
     expect(wrapper.text()).toContain('entre bloques')
     expect(wrapper.find('[data-testid="next-block"]').exists()).toBe(false)
   })
+
+  it('pausa la cuenta al pulsar el timer y la reanuda al pulsar de nuevo', async () => {
+    const wrapper = mountRest({ step: restStep(), nextStep: null, busy: false })
+
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(wrapper.find('[data-testid="rest-remaining"]').text()).toBe('1:20')
+
+    await wrapper.find('[data-testid="rest-toggle"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(20000)
+    expect(wrapper.find('[data-testid="rest-remaining"]').text()).toBe('1:20')
+
+    await wrapper.find('[data-testid="rest-toggle"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(wrapper.find('[data-testid="rest-remaining"]').text()).toBe('1:10')
+  })
 })

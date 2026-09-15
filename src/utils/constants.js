@@ -105,6 +105,7 @@ export const STORAGE_KEYS = {
   USER: 'overworkout_user',
   EXPIRES_AT: 'overworkout_expires_at',
   ONBOARDING_SKIPPED: 'overworkout_onboarding_skipped',
+  PLAYER_AUTOPLAY: 'overworkout_player_autoplay',
 }
 
 export const USER_ROLES = {

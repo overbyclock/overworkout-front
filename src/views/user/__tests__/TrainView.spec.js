@@ -5,6 +5,8 @@ import TrainView from '../TrainView.vue'
 import { trainingService } from '@/services/trainings'
 import { trainingSessionService } from '@/services/trainingSession'
 import { exerciseService } from '@/services/exercises'
+import { usePlayerSettings } from '@/composables/usePlayerSettings'
+import { STORAGE_KEYS } from '@/utils/constants'
 
 const pushMock = vi.fn()
 const backMock = vi.fn()
@@ -113,6 +115,43 @@ describe('TrainView', () => {
     vi.clearAllMocks()
     dialogBehavior = 'ok'
     window.history.replaceState({}, '')
+    usePlayerSettings().setAutoPlay(true)
+  })
+
+  it('muestra el toggle de modo automático durante la sesión activa', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    const toggle = wrapper.find('[data-testid="autoplay-toggle"]')
+    expect(toggle.exists()).toBe(true)
+    expect(toggle.attributes('aria-pressed')).toBe('true')
+    expect(toggle.text()).toContain('Automático')
+  })
+
+  it('el toggle cambia a modo manual y persiste el ajuste', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="autoplay-toggle"]').trigger('click')
+
+    const toggle = wrapper.find('[data-testid="autoplay-toggle"]')
+    expect(usePlayerSettings().autoPlay.value).toBe(false)
+    expect(localStorage.getItem(STORAGE_KEYS.PLAYER_AUTOPLAY)).toBe('0')
+    expect(toggle.attributes('aria-pressed')).toBe('false')
+    expect(toggle.text()).toContain('Manual')
+  })
+
+  it('el toggle refleja el ajuste manual persistido', async () => {
+    usePlayerSettings().setAutoPlay(false)
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    const toggle = wrapper.find('[data-testid="autoplay-toggle"]')
+    expect(toggle.attributes('aria-pressed')).toBe('false')
+    expect(toggle.text()).toContain('Manual')
   })
 
   it('muestra el diálogo de confirmación antes de arrancar la sesión', async () => {

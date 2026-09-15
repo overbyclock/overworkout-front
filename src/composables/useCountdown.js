@@ -9,7 +9,9 @@ import { ref, computed, onScopeDispose } from 'vue'
 export function useCountdown({ onDone } = {}) {
   const remaining = ref(0)
   const total = ref(0)
+  const isRunning = ref(false)
   let endAt = 0
+  let pausedRemainingMs = 0
   let interval = null
   let doneFired = false
 
@@ -20,6 +22,7 @@ export function useCountdown({ onDone } = {}) {
       clearInterval(interval)
       interval = null
     }
+    isRunning.value = false
   }
 
   const tick = () => {
@@ -36,13 +39,40 @@ export function useCountdown({ onDone } = {}) {
     }
   }
 
-  const start = (seconds) => {
+  const run = () => {
     stop()
+    isRunning.value = true
+    interval = setInterval(tick, 250)
+  }
+
+  const start = (seconds) => {
     total.value = seconds
     remaining.value = seconds
     endAt = Date.now() + seconds * 1000
     doneFired = false
-    interval = setInterval(tick, 250)
+    run()
+  }
+
+  const prime = (seconds) => {
+    stop()
+    total.value = seconds
+    remaining.value = seconds
+    pausedRemainingMs = seconds * 1000
+    doneFired = false
+  }
+
+  const pause = () => {
+    if (interval === null) return
+    pausedRemainingMs = Math.max(0, endAt - Date.now())
+    remaining.value = Math.ceil(pausedRemainingMs / 1000)
+    stop()
+  }
+
+  const resume = () => {
+    if (isRunning.value || doneFired || remaining.value <= 0) return
+    endAt = Date.now() + pausedRemainingMs
+    run()
+    tick()
   }
 
   const addTime = (seconds) => {
@@ -54,5 +84,5 @@ export function useCountdown({ onDone } = {}) {
 
   onScopeDispose(stop)
 
-  return { remaining, total, progress, start, stop, addTime }
+  return { remaining, total, progress, isRunning, start, prime, pause, resume, stop, addTime }
 }

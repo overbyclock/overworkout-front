@@ -114,4 +114,99 @@ describe('useCountdown', () => {
     vi.advanceTimersByTime(5000)
     expect(onDone).not.toHaveBeenCalled()
   })
+
+  it('prime inicializa remaining y total sin arrancar la cuenta', () => {
+    const scope = effectScope()
+    let cd
+    scope.run(() => {
+      cd = useCountdown()
+    })
+
+    cd.prime(10)
+
+    expect(cd.remaining.value).toBe(10)
+    expect(cd.total.value).toBe(10)
+    expect(cd.isRunning.value).toBe(false)
+
+    vi.advanceTimersByTime(5000)
+    expect(cd.remaining.value).toBe(10)
+    scope.stop()
+  })
+
+  it('start marca isRunning y al terminar vuelve a false', () => {
+    const scope = effectScope()
+    let cd
+    scope.run(() => {
+      cd = useCountdown()
+    })
+
+    expect(cd.isRunning.value).toBe(false)
+    cd.start(3)
+    expect(cd.isRunning.value).toBe(true)
+
+    vi.advanceTimersByTime(3100)
+    expect(cd.isRunning.value).toBe(false)
+    scope.stop()
+  })
+
+  it('pause congela la cuenta conservando el tiempo restante', () => {
+    const onDone = vi.fn()
+    const scope = effectScope()
+    let cd
+    scope.run(() => {
+      cd = useCountdown({ onDone })
+    })
+
+    cd.start(10)
+    vi.advanceTimersByTime(4000)
+    cd.pause()
+
+    expect(cd.isRunning.value).toBe(false)
+    expect(cd.remaining.value).toBe(6)
+
+    vi.advanceTimersByTime(10000)
+    expect(cd.remaining.value).toBe(6)
+    expect(onDone).not.toHaveBeenCalled()
+    scope.stop()
+  })
+
+  it('resume continúa desde donde se pausó', () => {
+    const onDone = vi.fn()
+    const scope = effectScope()
+    let cd
+    scope.run(() => {
+      cd = useCountdown({ onDone })
+    })
+
+    cd.start(10)
+    vi.advanceTimersByTime(4000)
+    cd.pause()
+    vi.advanceTimersByTime(60000)
+
+    cd.resume()
+    expect(cd.isRunning.value).toBe(true)
+    expect(cd.remaining.value).toBe(6)
+
+    vi.advanceTimersByTime(6100)
+    expect(cd.remaining.value).toBe(0)
+    expect(onDone).toHaveBeenCalledTimes(1)
+    scope.stop()
+  })
+
+  it('pause sin cuenta en marcha no hace nada', () => {
+    const scope = effectScope()
+    let cd
+    scope.run(() => {
+      cd = useCountdown()
+    })
+
+    cd.pause()
+    expect(cd.isRunning.value).toBe(false)
+
+    cd.prime(5)
+    cd.resume()
+    expect(cd.isRunning.value).toBe(true)
+    expect(cd.remaining.value).toBe(5)
+    scope.stop()
+  })
 })
