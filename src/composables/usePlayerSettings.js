@@ -2,10 +2,11 @@ import { ref } from 'vue'
 import { STORAGE_KEYS } from '@/utils/constants'
 
 // Estado a nivel de módulo: compartido por TrainView y los pasos del player
-const autoPlay = ref(true)
+// Por defecto el player arranca en modo manual (el usuario pulsa play)
+const autoPlay = ref(false)
 
 const loadAutoPlay = () => {
-  autoPlay.value = localStorage.getItem(STORAGE_KEYS.PLAYER_AUTOPLAY) !== '0'
+  autoPlay.value = localStorage.getItem(STORAGE_KEYS.PLAYER_AUTOPLAY) === '1'
 }
 
 const setAutoPlay = (value) => {

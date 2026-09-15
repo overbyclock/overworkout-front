@@ -5,20 +5,24 @@ import { STORAGE_KEYS } from '@/utils/constants'
 describe('usePlayerSettings', () => {
   beforeEach(() => {
     localStorage.clear()
-    const { setAutoPlay } = usePlayerSettings()
-    setAutoPlay(true)
+    loadInitial()
   })
 
-  it('autoPlay es true por defecto', () => {
+  const loadInitial = () => {
+    localStorage.clear()
+    usePlayerSettings().loadAutoPlay()
+  }
+
+  it('autoPlay es false por defecto (modo manual)', () => {
     const { autoPlay } = usePlayerSettings()
-    expect(autoPlay.value).toBe(true)
+    expect(autoPlay.value).toBe(false)
   })
 
   it('lee el valor persistido en localStorage', () => {
-    localStorage.setItem(STORAGE_KEYS.PLAYER_AUTOPLAY, '0')
+    localStorage.setItem(STORAGE_KEYS.PLAYER_AUTOPLAY, '1')
     const { loadAutoPlay, autoPlay } = usePlayerSettings()
     loadAutoPlay()
-    expect(autoPlay.value).toBe(false)
+    expect(autoPlay.value).toBe(true)
   })
 
   it('setAutoPlay persiste y comparte el estado entre instancias', () => {
