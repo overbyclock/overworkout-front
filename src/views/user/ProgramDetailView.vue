@@ -113,18 +113,15 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useQuasar } from 'quasar'
 import MobilePageHeader from '@/components/mobile/MobilePageHeader.vue'
 import MobileCard from '@/components/mobile/MobileCard.vue'
 import { useProgramsStore } from '@/stores/programs'
 import { programService } from '@/services/programs'
 import { levelProgressService } from '@/services/levelProgress'
-import { trainingService } from '@/services/trainings'
 import { getDisciplineGradient } from '@/constants/disciplines'
 
 const route = useRoute()
 const router = useRouter()
-const $q = useQuasar()
 const programsStore = useProgramsStore()
 
 const programId = computed(() => Number(route.params.programId))
@@ -239,20 +236,12 @@ const loadData = async () => {
   }
 }
 
-const startSession = async (session) => {
-  try {
-    await trainingService.start(session.id)
-    router.push({
-      name: 'user-train',
-      params: { sessionId: session.id },
-    })
-  } catch {
-    $q.notify({
-      type: 'negative',
-      message: 'No se pudo iniciar la sesión. Inténtalo de nuevo.',
-      position: 'top',
-    })
-  }
+const startSession = (session) => {
+  router.push({
+    name: 'user-train',
+    params: { sessionId: session.id },
+    state: { sessionName: session.name || '' },
+  })
 }
 
 onMounted(loadData)

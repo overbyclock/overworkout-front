@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { setActivePinia } from 'pinia'
 import ProgramDetailView from '../ProgramDetailView.vue'
+import { trainingService } from '@/services/trainings'
 
 const mockPush = vi.fn()
 const mockNotify = vi.fn()
@@ -66,6 +67,7 @@ describe('ProgramDetailView', () => {
   beforeEach(() => {
     mockPush.mockClear()
     mockNotify.mockClear()
+    trainingService.start.mockClear()
   })
 
   const mountView = async () => {
@@ -102,5 +104,20 @@ describe('ProgramDetailView', () => {
     const wrapper = await mountView()
 
     expect(wrapper.text()).toContain('Calistenia Master')
+  })
+
+  it('al pulsar una sesión navega al player sin iniciar la sesión', async () => {
+    const wrapper = await mountView()
+
+    await wrapper.find('.session-button').trigger('click')
+    await flushPromises()
+
+    expect(mockPush).toHaveBeenCalledWith({
+      name: 'user-train',
+      params: { sessionId: 100 },
+      state: { sessionName: 'Sesión A' },
+    })
+    expect(trainingService.start).not.toHaveBeenCalled()
+    expect(mockNotify).not.toHaveBeenCalled()
   })
 })

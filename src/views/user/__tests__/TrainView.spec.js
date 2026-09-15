@@ -14,8 +14,26 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock, back: backMock }),
 }))
 
+let dialogBehavior = 'ok'
+const dialogMock = vi.fn(() => {
+  const api = {
+    onOk(cb) {
+      if (dialogBehavior === 'ok') cb()
+      return api
+    },
+    onCancel(cb) {
+      if (dialogBehavior === 'cancel') cb()
+      return api
+    },
+    onDismiss() {
+      return api
+    },
+  }
+  return api
+})
+
 vi.mock('quasar', () => ({
-  useQuasar: () => ({ notify: vi.fn() }),
+  useQuasar: () => ({ notify: vi.fn(), dialog: dialogMock }),
 }))
 
 vi.mock('@/services/trainings', () => ({
@@ -93,6 +111,51 @@ describe('TrainView', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    dialogBehavior = 'ok'
+    window.history.replaceState({}, '')
+  })
+
+  it('muestra el diálogo de confirmación antes de arrancar la sesión', async () => {
+    dialogBehavior = 'pending'
+    mountView()
+    await flushPromises()
+
+    expect(dialogMock).toHaveBeenCalledTimes(1)
+    expect(dialogMock).toHaveBeenCalledWith(
+      expect.objectContaining({ component: expect.anything() }),
+    )
+    expect(trainingService.start).not.toHaveBeenCalled()
+  })
+
+  it('al aceptar el diálogo arranca la sesión una sola vez', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    mountView()
+    await flushPromises()
+
+    expect(dialogMock).toHaveBeenCalledTimes(1)
+    expect(trainingService.start).toHaveBeenCalledTimes(1)
+    expect(trainingService.start).toHaveBeenCalledWith(42)
+  })
+
+  it('al cancelar el diálogo no arranca la sesión y vuelve atrás', async () => {
+    window.history.replaceState({ back: '/user/explore' }, '')
+    dialogBehavior = 'cancel'
+    mountView()
+    await flushPromises()
+
+    expect(trainingService.start).not.toHaveBeenCalled()
+    expect(backMock).toHaveBeenCalledTimes(1)
+    expect(pushMock).not.toHaveBeenCalled()
+  })
+
+  it('al cancelar el diálogo sin historial navega al home', async () => {
+    dialogBehavior = 'cancel'
+    mountView()
+    await flushPromises()
+
+    expect(trainingService.start).not.toHaveBeenCalled()
+    expect(backMock).not.toHaveBeenCalled()
+    expect(pushMock).toHaveBeenCalledWith({ name: 'user-home' })
   })
 
   it('arranca la sesión y muestra el paso de ejercicio actual', async () => {

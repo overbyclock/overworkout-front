@@ -25,7 +25,11 @@
             />
           </div>
         </template>
-        <div v-else class="train-view__progress-fill" :style="{ width: `${store.progress * 100}%` }" />
+        <div
+          v-else
+          class="train-view__progress-fill"
+          :style="{ width: `${store.progress * 100}%` }"
+        />
       </div>
       <p
         v-if="store.status === 'active' && store.hasBlocks && store.currentBlock"
@@ -125,6 +129,7 @@ import PlayerExerciseStep from '@/components/mobile/player/PlayerExerciseStep.vu
 import PlayerRestStep from '@/components/mobile/player/PlayerRestStep.vue'
 import PlayerSummary from '@/components/mobile/player/PlayerSummary.vue'
 import ExerciseGuideSheet from '@/components/common/ExerciseGuideSheet.vue'
+import ConfirmStartDialog from '@/components/mobile/ConfirmStartDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -138,6 +143,28 @@ const sessionId = computed(() => Number(route.params.sessionId))
 const guideOpen = ref(false)
 const guideLoading = ref(false)
 const selectedExercise = ref(null)
+
+// Evita volver a pedir confirmación al reintentar tras un error de arranque
+const startConfirmed = ref(false)
+
+const confirmStart = () =>
+  new Promise((resolve) => {
+    $q.dialog({
+      component: ConfirmStartDialog,
+      componentProps: { sessionName: window.history.state?.sessionName || '' },
+    })
+      .onOk(() => resolve(true))
+      .onCancel(() => resolve(false))
+      .onDismiss(() => resolve(false))
+  })
+
+const goBackOrHome = () => {
+  if (window.history.state?.back) {
+    router.back()
+  } else {
+    router.push({ name: 'user-home' })
+  }
+}
 
 // Cronómetro decorativo de la corrida actual del player
 const elapsed = ref(0)
@@ -167,6 +194,15 @@ const init = async () => {
     notifyError('Sesión no válida')
     goBack()
     return
+  }
+
+  if (!startConfirmed.value) {
+    const confirmed = await confirmStart()
+    if (!confirmed) {
+      goBackOrHome()
+      return
+    }
+    startConfirmed.value = true
   }
 
   try {
