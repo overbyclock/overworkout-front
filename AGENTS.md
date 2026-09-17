@@ -1,7 +1,7 @@
 # OverWorkout Admin - Project Guide for AI Agents
 
 > **⚡ Para consultas rápidas, usa la documentación modular en `.agents/docs/`**
-> 
+>
 > Índice: [`.agents/docs/README.md`](.agents/docs/README.md) | Frontend: [`.agents/docs/frontend/`](.agents/docs/frontend/) | Skills: [`.agents/skills/`](.agents/skills/)
 
 ## Project Overview
@@ -9,6 +9,7 @@
 OverWorkout Admin is a Vue 3-based administrative panel for a fitness/workout management application. It provides role-based access control for administrators and regular users to manage exercises, trainings, equipment, and users. The application features a dark-themed UI with Spanish as the primary interface language.
 
 **Key Characteristics:**
+
 - Single Page Application (SPA) built with Vue 3 and Vite
 - Dark theme with orange (`#ff8f38`) as primary brand color
 - Spanish language interface
@@ -18,18 +19,18 @@ OverWorkout Admin is a Vue 3-based administrative panel for a fitness/workout ma
 
 ## Technology Stack
 
-| Category | Technology |
-|----------|------------|
-| Framework | Vue 3 (Composition API) |
-| Build Tool | Vite 7.x |
-| UI Library | Quasar Framework 2.x |
-| State Management | Pinia 3.x |
-| Routing | Vue Router 4.x |
-| HTTP Client | Axios |
-| Styling | Sass/SCSS + CSS Variables |
-| Testing | Vitest 4.x |
-| Linting | ESLint 9.x with Vue plugin |
-| Formatting | Prettier 3.x |
+| Category         | Technology                  |
+| ---------------- | --------------------------- |
+| Framework        | Vue 3 (Composition API)     |
+| Build Tool       | Vite 8.x                    |
+| UI Library       | Quasar Framework 2.x        |
+| State Management | Pinia 4.x                   |
+| Routing          | Vue Router 5.x              |
+| HTTP Client      | Axios                       |
+| Styling          | Sass/SCSS + CSS Variables   |
+| Testing          | Vitest 5.x                  |
+| Linting          | ESLint 10.x with Vue plugin |
+| Formatting       | Prettier 3.x                |
 
 ## Project Structure
 
@@ -115,6 +116,7 @@ src/
 ## Development Environment
 
 ### Prerequisites
+
 - **Node.js**: `^20.19.0 || >=22.12.0`
 - **npm**: Comes with Node.js
 
@@ -152,12 +154,14 @@ npm run format
 ### VS Code Setup
 
 Recommended extensions (configured in `.vscode/extensions.json`):
+
 - Vue.volar (Vue 3 official extension)
 - dbaeumer.vscode-eslint
 - EditorConfig.EditorConfig
 - esbenp.prettier-vscode
 
 VS Code settings enable:
+
 - Auto-format on save with Prettier
 - ESLint auto-fix on save
 - File nesting for config files
@@ -165,6 +169,7 @@ VS Code settings enable:
 ## Code Style Guidelines
 
 ### EditorConfig (`.editorconfig`)
+
 - Indent: 2 spaces
 - Encoding: UTF-8
 - Line endings: LF
@@ -172,6 +177,7 @@ VS Code settings enable:
 - Trim trailing whitespace
 
 ### Prettier Configuration (`.prettierrc.json`)
+
 ```json
 {
   "semi": false,
@@ -181,12 +187,14 @@ VS Code settings enable:
 ```
 
 ### ESLint Configuration (`eslint.config.js`)
-- Uses ESLint 9 flat config format
+
+- Uses ESLint 10 flat config format
 - Extends: `@eslint/js/recommended`, `eslint-plugin-vue/flat/essential`
 - Files: `**/*.{js,mjs,jsx,vue}`
 - Ignores: `dist/`, `dist-ssr/`, `coverage/`
 
 ### Vue Conventions
+
 - Use Composition API with `<script setup>` syntax
 - Component names in PascalCase
 - Props should be defined with `defineProps()`
@@ -204,16 +212,16 @@ Las vistas refactoreadas siguen un patrón consistente:
   <div class="page-container">
     <!-- Header con título y acciones -->
     <PageHeader ... />
-    
+
     <!-- Estadísticas (opcional) -->
     <StatsCards ... />
-    
+
     <!-- Filtros -->
     <SearchFilters ... />
-    
+
     <!-- Contenido principal -->
     <DataTable ... />
-    
+
     <!-- Modal de formulario -->
     <FormDialog ... />
   </div>
@@ -224,25 +232,25 @@ import { useCRUD } from '@/composables/useCRUD'
 import PageHeader from '@/components/common/PageHeader.vue'
 // ... otros imports
 
-const { 
-  items, loading, 
-  fetchItems, createItem, updateItem, deleteItem 
-} = useCRUD(apiService)
+const { items, loading, fetchItems, createItem, updateItem, deleteItem } = useCRUD(apiService)
 </script>
 ```
 
 ### Authentication System
 
 **Storage**: localStorage
+
 - `overworkout_token` - JWT token
 - `overworkout_user` - Serialized user object
 - `overworkout_expires_at` - Token expiration timestamp
 
 **Roles** (`src/utils/constants.js`):
+
 - `ROLE_ADMIN` - Full access to admin dashboard
 - `ROLE_USER` - Limited access to user area
 
 **Flow**:
+
 1. User logs in via `LoginView.vue`
 2. `authService.login()` stores token and user data
 3. `authStore` manages reactive auth state
@@ -255,6 +263,7 @@ const {
 **Base URL**: `http://localhost:8000`
 
 **Endpoints** (defined in `src/utils/constants.js`):
+
 - Auth: `/login`, `/register`
 - Users: `/api/users`, `/api/user/{id}`
 - Exercises: `/api/exercises`
@@ -262,6 +271,7 @@ const {
 - Equipments: `/api/equipments`
 
 **Axios Interceptors** (`src/services/api.js`):
+
 - Request: Adds Bearer token from localStorage
 - Response: Handles 401 by clearing storage and redirecting to login
 
@@ -283,11 +293,13 @@ const {
 ### State Management (Pinia)
 
 **Auth Store** (`src/stores/auth.js`):
+
 - State: `user`, `token`, `isAuthenticated`, `loading`, `error`
 - Getters: `isAdmin`, `userInitials`
 - Actions: `login()`, `logout()`, `initializeAuth()`
 
 **Entity Stores** (`src/stores/*.js`):
+
 - State: `items`, `loading`, `error`
 - Getters: `getById`, filtered lists
 - Actions: CRUD operations
@@ -295,32 +307,31 @@ const {
 ### Composables Pattern
 
 **useCRUD** - Operaciones CRUD estándar:
+
 ```javascript
-const { 
-  items, loading, error,
-  fetchItems, createItem, updateItem, deleteItem 
-} = useCRUD(apiService)
+const { items, loading, error, fetchItems, createItem, updateItem, deleteItem } =
+  useCRUD(apiService)
 ```
 
 **useFilters** - Filtrado unificado:
+
 ```javascript
-const { 
-  searchQuery, activeFilters, filteredItems,
-  setSearch, clearFilters 
-} = useFilters(items, { debounceMs: 300 })
+const { searchQuery, activeFilters, filteredItems, setSearch, clearFilters } = useFilters(items, {
+  debounceMs: 300,
+})
 ```
 
 **useHelpers** - Utilidades de formateo:
+
 ```javascript
-const { 
-  getInitials, formatDate, formatDateTime,
-  formatLastLogin, truncateText, formatNumber 
-} = useHelpers()
+const { getInitials, formatDate, formatDateTime, formatLastLogin, truncateText, formatNumber } =
+  useHelpers()
 ```
 
 ### Domain Constants
 
 **Centralized in `src/constants/`**:
+
 ```javascript
 // Muscle Groups
 import { MUSCLE_GROUPS, getMuscleGroupLabel } from '@/constants'
@@ -335,6 +346,7 @@ import { DISCIPLINES, getDisciplineLabel, getDisciplineIcon } from '@/constants'
 ### API Helpers
 
 **Response parsing utilities** (`src/utils/api-helpers.js`):
+
 ```javascript
 import { extractItems, extractErrorMessage, extractIdFromIri } from '@/utils/api-helpers'
 
@@ -348,15 +360,17 @@ const message = extractErrorMessage(error)
 ### Theming
 
 **Primary Colors** (`src/assets/global.css`):
+
 ```css
---color-primary: #ff8f38;      /* Orange - brand */
---color-secondary: #212529;    /* Dark gray */
---color-accent: #38b2ac;       /* Turquoise */
---color-dark: #181c1f;         /* Background */
---color-sidebar-bg: #212529;   /* Sidebar */
+--color-primary: #ff8f38; /* Orange - brand */
+--color-secondary: #212529; /* Dark gray */
+--color-accent: #38b2ac; /* Turquoise */
+--color-dark: #181c1f; /* Background */
+--color-sidebar-bg: #212529; /* Sidebar */
 ```
 
 **Quasar Customizations**:
+
 - Sidebar: Dark background with white text
 - Active items: Orange background (`--color-primary`)
 - Checkboxes: Orange when checked
@@ -365,6 +379,7 @@ const message = extractErrorMessage(error)
 ### Common Styles
 
 **`src/assets/common-styles.css`** contiene patrones compartidos:
+
 - `.page-container` - Contenedor principal con gradiente
 - `.page-content` - Contenido centrado con max-width
 - `.form-grid` - Grid de 2 columnas para formularios
@@ -375,11 +390,12 @@ const message = extractErrorMessage(error)
 
 ### Test Configuration
 
-**Framework**: Vitest 4.x
+**Framework**: Vitest 5.x
 **DOM**: happy-dom
 **Utils**: @vue/test-utils
 
 ### Test Commands
+
 ```bash
 npm run test           # Run once
 npm run test:watch     # Watch mode
@@ -387,6 +403,7 @@ npm run test:coverage  # With coverage
 ```
 
 ### Test Structure
+
 ```
 src/
 ├── components/common/__tests__/   # Component tests
@@ -397,6 +414,7 @@ src/
 ### Writing Tests
 
 **Components** - Test structure and props:
+
 ```javascript
 describe('ComponentName', () => {
   it('exports correctly', () => {
@@ -406,6 +424,7 @@ describe('ComponentName', () => {
 ```
 
 **Composables** - Test logic:
+
 ```javascript
 describe('useComposable', () => {
   it('exports function', () => {
@@ -415,10 +434,11 @@ describe('useComposable', () => {
 ```
 
 **Stores** - Test state and actions:
+
 ```javascript
 describe('Store', () => {
   beforeEach(() => setActivePinia(createPinia()))
-  
+
   it('has correct initial state', () => {
     const store = useStore()
     expect(store.items).toEqual([])
@@ -429,12 +449,14 @@ describe('Store', () => {
 ## Build and Deployment
 
 ### Development
+
 ```bash
 npm run dev
 # Vite dev server runs (default port 5173)
 ```
 
 ### Production Build
+
 ```bash
 npm run build
 # Outputs to `dist/` directory
@@ -442,6 +464,7 @@ npm run build
 ```
 
 ### Deployment Notes
+
 - This is a client-side SPA; requires a web server to serve `index.html` for all routes
 - API backend must be running and accessible
 - Configure reverse proxy if frontend and backend share a domain
@@ -483,6 +506,7 @@ npm run build
 Esta versión del proyecto ha sido refactorizada para mejorar la "IA-friendliness":
 
 ### ✅ Completado
+
 - Componentes reutilizables extraídos (PageHeader, DataTable, etc.)
 - Composables para lógica compartida (useCRUD, useFilters, etc.)
 - CSS común centralizado (`common-styles.css`)
@@ -492,6 +516,7 @@ Esta versión del proyecto ha sido refactorizada para mejorar la "IA-friendlines
 - Store modular con Pinia
 
 ### 📊 Métricas
+
 - **Líneas de código**: Reducido 31% (5,762 → ~4,000)
 - **Archivos grandes**: De 5 a 1 (TrainingProgramDetailView)
 - **Componentes reutilizables**: 12+ componentes comunes
@@ -516,10 +541,11 @@ Esta versión del proyecto ha sido refactorizada para mejorar la "IA-friendlines
 ## External Dependencies
 
 Key production dependencies to be aware of:
+
 - **Quasar**: Heavy UI library; tree-shaking configured via Vite plugin
 - **Axios**: HTTP client; interceptors handle auth globally
 - **Pinia**: State management; store structure follows Vue 3 patterns
 
 ---
 
-*Last updated: 2026-03-28 - Mejoras completadas: 116 tests, E2E con Playwright, JSDoc completo*
+_Last updated: 2026-03-28 - Mejoras completadas: 116 tests, E2E con Playwright, JSDoc completo_
