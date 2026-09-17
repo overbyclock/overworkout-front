@@ -4,7 +4,7 @@ import { useAuthStore } from '../auth'
 
 /**
  * Tests for Auth Store
- * 
+ *
  * Example tests demonstrating Pinia store testing patterns.
  * Note: Full testing requires mocking authService.
  */
@@ -15,7 +15,7 @@ describe('Auth Store', () => {
 
   it('initializes with correct default state', () => {
     const store = useAuthStore()
-    
+
     expect(store.user).toBeNull()
     expect(store.token).toBeNull()
     expect(store.isAuthenticated).toBe(false)

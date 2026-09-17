@@ -40,7 +40,10 @@ describe('useCrud', () => {
 
   describe('fetchAll', () => {
     it('carga elementos correctamente', async () => {
-      const mockData = [{ id: 1, name: 'Item 1' }, { id: 2, name: 'Item 2' }]
+      const mockData = [
+        { id: 1, name: 'Item 1' },
+        { id: 2, name: 'Item 2' },
+      ]
       mockService.getAll.mockResolvedValue(mockData)
 
       const crud = useCrud(mockService)
@@ -81,7 +84,7 @@ describe('useCrud', () => {
       mockService.getAll.mockRejectedValue(error)
 
       const crud = useCrud(mockService)
-      
+
       await expect(crud.fetchAll()).rejects.toThrow('Network error')
       expect(crud.loading.value).toBe(false)
       expect(crud.error.value).toBeTruthy()
@@ -92,13 +95,15 @@ describe('useCrud', () => {
       mockService.getAll.mockRejectedValue(error)
 
       const crud = useCrud(mockService)
-      
+
       await expect(crud.fetchAll()).rejects.toEqual(error)
       expect(crud.authError.value).toBe(true)
-      expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({
-        type: 'negative',
-        message: expect.stringContaining('Sesión expirada'),
-      }))
+      expect(mockNotify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'negative',
+          message: expect.stringContaining('Sesión expirada'),
+        }),
+      )
     })
   })
 
@@ -113,10 +118,12 @@ describe('useCrud', () => {
 
       expect(mockService.create).toHaveBeenCalledWith({ name: 'New Item' })
       expect(result).toEqual(newItem)
-      expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({
-        type: 'positive',
-        message: 'usuario creado correctamente',
-      }))
+      expect(mockNotify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'positive',
+          message: 'usuario creado correctamente',
+        }),
+      )
     })
 
     it('no muestra notificación si showNotification es false', async () => {
@@ -127,7 +134,7 @@ describe('useCrud', () => {
       await crud.create({ name: 'Test' }, { showNotification: false })
 
       const positiveNotifications = mockNotify.mock.calls.filter(
-        call => call[0].type === 'positive'
+        (call) => call[0].type === 'positive',
       )
       expect(positiveNotifications).toHaveLength(0)
     })
@@ -146,11 +153,13 @@ describe('useCrud', () => {
       mockService.create.mockRejectedValue(error)
 
       const crud = useCrud(mockService, { entityName: 'producto' })
-      
+
       await expect(crud.create({ name: 'Test' })).rejects.toThrow('Validation failed')
-      expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({
-        type: 'negative',
-      }))
+      expect(mockNotify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'negative',
+        }),
+      )
     })
   })
 
@@ -165,9 +174,11 @@ describe('useCrud', () => {
 
       expect(mockService.update).toHaveBeenCalledWith(1, { name: 'Updated' })
       expect(result).toEqual(updatedItem)
-      expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({
-        message: 'ejercicio actualizado correctamente',
-      }))
+      expect(mockNotify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'ejercicio actualizado correctamente',
+        }),
+      )
     })
 
     it('acepta mensaje personalizado', async () => {
@@ -175,13 +186,19 @@ describe('useCrud', () => {
       mockService.getAll.mockResolvedValue([{ id: 1 }])
 
       const crud = useCrud(mockService)
-      await crud.update(1, { name: 'Test' }, {
-        successMessage: 'Guardado exitosamente',
-      })
+      await crud.update(
+        1,
+        { name: 'Test' },
+        {
+          successMessage: 'Guardado exitosamente',
+        },
+      )
 
-      expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({
-        message: 'Guardado exitosamente',
-      }))
+      expect(mockNotify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'Guardado exitosamente',
+        }),
+      )
     })
   })
 
@@ -195,9 +212,11 @@ describe('useCrud', () => {
 
       expect(mockService.delete).toHaveBeenCalledWith(1)
       expect(result).toBe(true)
-      expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({
-        message: 'usuario eliminado correctamente',
-      }))
+      expect(mockNotify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'usuario eliminado correctamente',
+        }),
+      )
     })
 
     it('maneja error al eliminar', async () => {
@@ -205,11 +224,13 @@ describe('useCrud', () => {
       mockService.delete.mockRejectedValue(error)
 
       const crud = useCrud(mockService, { entityName: 'item' })
-      
+
       await expect(crud.remove(1)).rejects.toThrow('Cannot delete')
-      expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({
-        type: 'negative',
-      }))
+      expect(mockNotify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'negative',
+        }),
+      )
     })
   })
 
@@ -229,7 +250,7 @@ describe('useCrud', () => {
       mockService.getById.mockRejectedValue(new Error('Not found'))
 
       const crud = useCrud(mockService)
-      
+
       await expect(crud.getById(999)).rejects.toThrow('Not found')
     })
   })
@@ -267,7 +288,7 @@ describe('useCrud', () => {
       await crud.create({ name: 'Test' })
 
       const positiveNotifications = mockNotify.mock.calls.filter(
-        call => call[0].type === 'positive'
+        (call) => call[0].type === 'positive',
       )
       expect(positiveNotifications).toHaveLength(0)
     })
@@ -278,7 +299,7 @@ describe('useCrud', () => {
       mockService.getAll.mockRejectedValue(error)
 
       const crud = useCrud(mockService, { onError })
-      
+
       try {
         await crud.fetchAll()
       } catch {

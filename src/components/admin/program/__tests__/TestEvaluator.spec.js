@@ -140,7 +140,7 @@ describe('TestEvaluator', () => {
         { name: 'Squats', minimum: 25 },
         { name: 'Plank', minimum: 45 },
       ],
-      ''
+      '',
     )
 
     expect(wrapper.find('.test-result-banner--pass').exists()).toBe(true)
@@ -185,9 +185,7 @@ describe('TestEvaluator', () => {
       passed: false,
       message: 'Test failed. Repeat cycle required.',
       testResult: {
-        results: [
-          { name: 'Pull-ups', value: 5, minimum: 10, passed: false, unit: 'reps' },
-        ],
+        results: [{ name: 'Pull-ups', value: 5, minimum: 10, passed: false, unit: 'reps' }],
       },
     })
 

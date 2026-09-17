@@ -15,16 +15,26 @@
 
       <template v-else-if="session">
         <h1 class="session-intro__title">{{ session.training.name }}</h1>
-        <p v-if="session.training.skillFocus" class="session-intro__skill" data-testid="skill-focus">
+        <p
+          v-if="session.training.skillFocus"
+          class="session-intro__skill"
+          data-testid="skill-focus"
+        >
           Skill: {{ session.training.skillFocus }}
         </p>
         <p v-if="durationText" class="session-intro__duration" data-testid="duration">
           {{ durationText }}
         </p>
 
-        <ul v-if="session.training.blocks?.length" class="session-intro__blocks" data-testid="block-list">
+        <ul
+          v-if="session.training.blocks?.length"
+          class="session-intro__blocks"
+          data-testid="block-list"
+        >
           <li v-for="b in session.training.blocks" :key="b.blockNumber">
-            <b>Bloque {{ b.blockNumber }}<template v-if="b.name"> — {{ b.name }}</template></b>
+            <b
+              >Bloque {{ b.blockNumber }}<template v-if="b.name"> — {{ b.name }}</template></b
+            >
             <p v-if="b.description">{{ b.description }}</p>
           </li>
         </ul>

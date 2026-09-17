@@ -295,7 +295,11 @@ describe('TrainingSession Store', () => {
     store.currentPosition = 2
 
     expect(store.blocks).toHaveLength(2)
-    expect(store.blocks[0]).toMatchObject({ number: 1, type: 'preparacion', name: 'Preparación y movilidad' })
+    expect(store.blocks[0]).toMatchObject({
+      number: 1,
+      type: 'preparacion',
+      name: 'Preparación y movilidad',
+    })
     expect(store.hasBlocks).toBe(true)
     expect(store.currentBlock.number).toBe(2)
   })

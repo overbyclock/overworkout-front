@@ -1,5 +1,3 @@
-
-
 /**
  * Composable con utilidades comunes para formateo y transformación de datos
  * Elimina duplicación de funciones helper en múltiples vistas
@@ -27,14 +25,14 @@ export function useHelpers() {
    */
   const formatDate = (dateString, options = {}) => {
     if (!dateString) return 'N/A'
-    
+
     const defaultOptions = {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
-      ...options
+      ...options,
     }
-    
+
     try {
       const date = new Date(dateString)
       return date.toLocaleDateString('es-ES', defaultOptions)
@@ -50,7 +48,7 @@ export function useHelpers() {
    */
   const formatDateTime = (dateString) => {
     if (!dateString) return 'N/A'
-    
+
     try {
       const date = new Date(dateString)
       return date.toLocaleString('es-ES', {
@@ -58,7 +56,7 @@ export function useHelpers() {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
       })
     } catch {
       return 'Fecha inválida'
@@ -72,7 +70,7 @@ export function useHelpers() {
    */
   const formatLastLogin = (lastLogin) => {
     if (!lastLogin) return 'Nunca'
-    
+
     try {
       const date = new Date(lastLogin)
       const now = new Date()
@@ -80,12 +78,12 @@ export function useHelpers() {
       const diffMins = Math.floor(diffMs / 60000)
       const diffHours = Math.floor(diffMs / 3600000)
       const diffDays = Math.floor(diffMs / 86400000)
-      
+
       if (diffMins < 1) return 'Hace un momento'
       if (diffMins < 60) return `Hace ${diffMins} min`
       if (diffHours < 24) return `Hace ${diffHours} h`
       if (diffDays < 30) return `Hace ${diffDays} días`
-      
+
       return formatDate(lastLogin)
     } catch {
       return 'Fecha inválida'
@@ -158,7 +156,7 @@ export function useHelpers() {
     if (!name) return ''
     return name
       .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ')
   }
 
@@ -183,13 +181,13 @@ export function useHelpers() {
  */
 export function useFormatters(options = {}) {
   const helpers = useHelpers()
-  
+
   // Configuración por defecto
   const config = {
     dateFormat: { year: 'numeric', month: 'short', day: 'numeric' },
-    ...options
+    ...options,
   }
-  
+
   // Helpers con configuración aplicada
   const formatDate = (date) => helpers.formatDate(date, config.dateFormat)
   const formatDateTime = helpers.formatDateTime
@@ -197,7 +195,7 @@ export function useFormatters(options = {}) {
   const formatNumber = helpers.formatNumber
   const formatPercentage = helpers.formatPercentage
   const truncateText = (text) => helpers.truncateText(text, config.maxLength || 50)
-  
+
   return {
     ...helpers,
     formatDate,

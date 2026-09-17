@@ -1,6 +1,6 @@
 /**
  * Constantes de dominio centralizadas
- * 
+ *
  * Este módulo exporta todas las constantes de negocio para evitar
  * hardcodeo de valores en las vistas y componentes.
  */

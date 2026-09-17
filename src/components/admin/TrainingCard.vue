@@ -1,10 +1,14 @@
 <template>
-  <div class="training-card" :class="{ 'inactive': !training.isPublic }">
+  <div class="training-card" :class="{ inactive: !training.isPublic }">
     <div class="card-color-bar" :style="{ background: training.color || '#ff8f38' }"></div>
     <div class="card-content">
       <div class="card-header-row">
         <div class="card-icon" :style="{ background: (training.color || '#ff8f38') + '20' }">
-          <q-icon name="sports_gymnastics" :style="{ color: training.color || '#ff8f38' }" size="24px" />
+          <q-icon
+            name="sports_gymnastics"
+            :style="{ color: training.color || '#ff8f38' }"
+            size="24px"
+          />
         </div>
         <span class="card-visibility" :class="training.isPublic ? 'public' : 'private'">
           {{ training.isPublic ? 'Público' : 'Privado' }}
@@ -15,7 +19,10 @@
       <p class="card-description">{{ truncateText(training.description, 60) }}</p>
 
       <div class="card-stats">
-        <span><q-icon name="fitness_center" size="14px" /> {{ training.exercises?.length || 0 }} ejercicios</span>
+        <span
+          ><q-icon name="fitness_center" size="14px" />
+          {{ training.exercises?.length || 0 }} ejercicios</span
+        >
         <span><q-icon name="timer" size="14px" /> {{ calculateDuration }}m</span>
       </div>
 
@@ -53,7 +60,7 @@ const calculateDuration = computed(() => {
   }
   if (!t.exercises?.length) return 0
   const totalSeconds = t.exercises.reduce((sum, ex) => {
-    return sum + ((ex.sets || 3) * 45) + ((ex.rest || 60) * (ex.sets || 3))
+    return sum + (ex.sets || 3) * 45 + (ex.rest || 60) * (ex.sets || 3)
   }, 0)
   return Math.round(totalSeconds / 60)
 })

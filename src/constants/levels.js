@@ -23,12 +23,7 @@ export const LEVEL_COLORS = {
   [LEVELS.NO_LEVEL]: 'grey',
 }
 
-export const LEVEL_ORDER = [
-  LEVELS.BEGINNER,
-  LEVELS.INTERMEDIATE,
-  LEVELS.EXPERT,
-  LEVELS.NO_LEVEL,
-]
+export const LEVEL_ORDER = [LEVELS.BEGINNER, LEVELS.INTERMEDIATE, LEVELS.EXPERT, LEVELS.NO_LEVEL]
 
 export const LEVEL_OPTIONS = Object.entries(LEVEL_LABELS).map(([value, label]) => ({
   value,

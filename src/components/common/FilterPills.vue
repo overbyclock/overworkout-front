@@ -10,9 +10,9 @@
           v-for="option in options"
           :key="option.value"
           class="filter-pill"
-          :class="{ 
-            'active': modelValue === option.value,
-            [option.color]: modelValue === option.value 
+          :class="{
+            active: modelValue === option.value,
+            [option.color]: modelValue === option.value,
           }"
           @click="$emit('update:modelValue', option.value)"
         >
@@ -109,12 +109,36 @@ defineEmits(['update:modelValue'])
 }
 
 /* Category colors */
-.filter-pill.blue.active { background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%); box-shadow: 0 6px 20px rgba(88, 166, 255, 0.5); }
-.filter-pill.orange.active { background: linear-gradient(135deg, #ff8f38 0%, #ff6b35 100%); box-shadow: 0 6px 20px rgba(255, 143, 56, 0.5); }
-.filter-pill.brown.active { background: linear-gradient(135deg, #a1886f 0%, #8d6e63 100%); box-shadow: 0 6px 20px rgba(161, 136, 111, 0.5); }
-.filter-pill.yellow.active { background: linear-gradient(135deg, #ffd700 0%, #ffc107 100%); box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5); }
-.filter-pill.green.active { background: linear-gradient(135deg, #3fb950 0%, #2ea043 100%); box-shadow: 0 6px 20px rgba(63, 185, 80, 0.5); }
-.filter-pill.red.active { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5); }
-.filter-pill.purple.active { background: linear-gradient(135deg, #9370db 0%, #7c3aed 100%); box-shadow: 0 6px 20px rgba(147, 112, 219, 0.5); }
-.filter-pill.teal.active { background: linear-gradient(135deg, #38b2ac 0%, #319795 100%); box-shadow: 0 6px 20px rgba(56, 178, 172, 0.5); }
+.filter-pill.blue.active {
+  background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+  box-shadow: 0 6px 20px rgba(88, 166, 255, 0.5);
+}
+.filter-pill.orange.active {
+  background: linear-gradient(135deg, #ff8f38 0%, #ff6b35 100%);
+  box-shadow: 0 6px 20px rgba(255, 143, 56, 0.5);
+}
+.filter-pill.brown.active {
+  background: linear-gradient(135deg, #a1886f 0%, #8d6e63 100%);
+  box-shadow: 0 6px 20px rgba(161, 136, 111, 0.5);
+}
+.filter-pill.yellow.active {
+  background: linear-gradient(135deg, #ffd700 0%, #ffc107 100%);
+  box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
+}
+.filter-pill.green.active {
+  background: linear-gradient(135deg, #3fb950 0%, #2ea043 100%);
+  box-shadow: 0 6px 20px rgba(63, 185, 80, 0.5);
+}
+.filter-pill.red.active {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+  box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+}
+.filter-pill.purple.active {
+  background: linear-gradient(135deg, #9370db 0%, #7c3aed 100%);
+  box-shadow: 0 6px 20px rgba(147, 112, 219, 0.5);
+}
+.filter-pill.teal.active {
+  background: linear-gradient(135deg, #38b2ac 0%, #319795 100%);
+  box-shadow: 0 6px 20px rgba(56, 178, 172, 0.5);
+}
 </style>

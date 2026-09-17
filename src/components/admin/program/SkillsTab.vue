@@ -9,15 +9,23 @@
       <div v-for="family in families" :key="family.name" class="skill-family">
         <h3 class="family-title">{{ family.label }}</h3>
         <div class="family-skills">
-          <div v-for="skill in family.skills" :key="skill.id" class="skill-card"
-            :class="{ 'locked': skill.levelRequired > 1 }" @click="$emit('view', skill)">
+          <div
+            v-for="skill in family.skills"
+            :key="skill.id"
+            class="skill-card"
+            :class="{ locked: skill.levelRequired > 1 }"
+            @click="$emit('view', skill)"
+          >
             <div class="skill-icon">{{ skill.icon || '🎯' }}</div>
             <div class="skill-info">
               <h4>{{ skill.name }}</h4>
               <p>Nivel {{ skill.levelRequired }} requerido</p>
             </div>
-            <q-icon :name="skill.levelRequired > 1 ? 'lock' : 'check_circle'"
-              :color="skill.levelRequired > 1 ? 'grey' : 'positive'" size="20px" />
+            <q-icon
+              :name="skill.levelRequired > 1 ? 'lock' : 'check_circle'"
+              :color="skill.levelRequired > 1 ? 'grey' : 'positive'"
+              size="20px"
+            />
           </div>
         </div>
       </div>
@@ -27,7 +35,7 @@
 
 <script setup>
 defineProps({
-  families: { type: Array, required: true }
+  families: { type: Array, required: true },
 })
 
 defineEmits(['add', 'view'])

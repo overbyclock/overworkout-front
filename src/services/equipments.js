@@ -8,9 +8,7 @@ export const equipmentService = {
   },
 
   async getById(id) {
-    const response = await apiClient.get(
-      API_ENDPOINTS.EQUIPMENTS.SHOW.replace('{id}', id)
-    )
+    const response = await apiClient.get(API_ENDPOINTS.EQUIPMENTS.SHOW.replace('{id}', id))
     return response.data
   },
 
@@ -22,7 +20,7 @@ export const equipmentService = {
   async update(id, data) {
     const response = await apiClient.patch(
       API_ENDPOINTS.EQUIPMENTS.UPDATE.replace('{id}', id),
-      data
+      data,
     )
     return response.data
   },

@@ -22,14 +22,7 @@
     </div>
     <div class="header-actions">
       <slot name="filters" />
-      <q-btn
-        flat
-        round
-        icon="refresh"
-        color="grey-6"
-        :loading="loading"
-        @click="$emit('refresh')"
-      >
+      <q-btn flat round icon="refresh" color="grey-6" :loading="loading" @click="$emit('refresh')">
         <q-tooltip>Actualizar</q-tooltip>
       </q-btn>
     </div>

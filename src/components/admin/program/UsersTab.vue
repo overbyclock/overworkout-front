@@ -3,15 +3,29 @@
     <div class="section-header">
       <h2>Usuarios en el Programa</h2>
       <div class="header-actions-inline">
-        <q-input v-model="searchQuery" placeholder="Buscar usuario..." dense outlined dark class="search-input">
+        <q-input
+          v-model="searchQuery"
+          placeholder="Buscar usuario..."
+          dense
+          outlined
+          dark
+          class="search-input"
+        >
           <template v-slot:prepend><q-icon name="search" /></template>
         </q-input>
         <q-btn color="primary" icon="person_add" label="Añadir Usuario" @click="$emit('add')" />
       </div>
     </div>
 
-    <q-table :rows="filteredUsers" :columns="columns" row-key="id" flat dark :pagination="{ rowsPerPage: 10 }"
-      class="users-table">
+    <q-table
+      :rows="filteredUsers"
+      :columns="columns"
+      row-key="id"
+      flat
+      dark
+      :pagination="{ rowsPerPage: 10 }"
+      class="users-table"
+    >
       <template v-slot:body-cell-avatar="{ row }">
         <q-td>
           <q-avatar size="40px" color="primary" text-color="white">{{ row.initials }}</q-avatar>
@@ -20,15 +34,23 @@
       <template v-slot:body-cell-progress="{ row }">
         <q-td>
           <div class="progress-cell">
-            <q-linear-progress :value="row.progress / 100" size="8px" rounded color="primary" track-color="grey-8"
-              class="progress-bar" />
+            <q-linear-progress
+              :value="row.progress / 100"
+              size="8px"
+              rounded
+              color="primary"
+              track-color="grey-8"
+              class="progress-bar"
+            />
             <span class="progress-text">{{ row.progress }}%</span>
           </div>
         </q-td>
       </template>
       <template v-slot:body-cell-level="{ row }">
         <q-td>
-          <q-badge :color="getLevelColor(row.currentLevel)" class="level-badge">Nivel {{ row.currentLevel }}</q-badge>
+          <q-badge :color="getLevelColor(row.currentLevel)" class="level-badge"
+            >Nivel {{ row.currentLevel }}</q-badge
+          >
         </q-td>
       </template>
       <template v-slot:body-cell-status="{ row }">
@@ -52,7 +74,7 @@
 import { ref, computed } from 'vue'
 
 const props = defineProps({
-  users: { type: Array, required: true }
+  users: { type: Array, required: true },
 })
 
 defineEmits(['add', 'view', 'edit'])
@@ -62,7 +84,7 @@ const searchQuery = ref('')
 const filteredUsers = computed(() => {
   if (!searchQuery.value) return props.users
   const query = searchQuery.value.toLowerCase()
-  return props.users.filter(u => u.name.toLowerCase().includes(query))
+  return props.users.filter((u) => u.name.toLowerCase().includes(query))
 })
 
 const columns = [

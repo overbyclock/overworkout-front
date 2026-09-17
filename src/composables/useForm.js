@@ -7,7 +7,7 @@ import { useQuasar } from 'quasar'
  */
 export function useForm(options = {}) {
   const $q = useQuasar()
-  
+
   const {
     initialData = {},
     validators = {},
@@ -30,7 +30,7 @@ export function useForm(options = {}) {
   const validateField = (fieldName, value) => {
     const validator = validators[fieldName]
     if (!validator) return null
-    
+
     if (Array.isArray(validator)) {
       // Array de validadores
       for (const rule of validator) {
@@ -49,18 +49,18 @@ export function useForm(options = {}) {
    */
   const validate = () => {
     errors.value = {}
-    
+
     for (const [fieldName, validator] of Object.entries(validators)) {
       if (!validator) continue
-      
+
       const value = form.value[fieldName]
       const error = validateField(fieldName, value)
-      
+
       if (error) {
         errors.value[fieldName] = error
       }
     }
-    
+
     return Object.keys(errors.value).length === 0
   }
 
@@ -70,13 +70,13 @@ export function useForm(options = {}) {
   const validateSingleField = (fieldName) => {
     const value = form.value[fieldName]
     const error = validateField(fieldName, value)
-    
+
     if (error) {
       errors.value[fieldName] = error
     } else {
       delete errors.value[fieldName]
     }
-    
+
     return !error
   }
 
@@ -103,7 +103,7 @@ export function useForm(options = {}) {
   const setField = (fieldName, value) => {
     form.value[fieldName] = value
     isDirty.value = true
-    
+
     // Validar el campo si ya tiene error
     if (errors.value[fieldName]) {
       validateSingleField(fieldName)
@@ -134,33 +134,33 @@ export function useForm(options = {}) {
     }
 
     isSubmitting.value = true
-    
+
     try {
       const fn = submitFn || onSubmit
       if (!fn) {
         throw new Error('No se proporcionó función de submit')
       }
-      
+
       const result = await fn(form.value)
-      
+
       $q.notify({
         type: 'positive',
         message: successMessage,
         position: 'top',
       })
-      
+
       isDirty.value = false
       return { success: true, data: result }
     } catch (error) {
       const message = error.response?.data?.message || errorMessage
-      
+
       $q.notify({
         type: 'negative',
         message,
         position: 'top',
         timeout: 5000,
       })
-      
+
       return { success: false, error }
     } finally {
       isSubmitting.value = false
@@ -173,11 +173,11 @@ export function useForm(options = {}) {
     errors,
     isSubmitting,
     isDirty,
-    
+
     // Computed
     hasErrors,
     isValid,
-    
+
     // Métodos
     validate,
     validateSingleField,
@@ -194,52 +194,60 @@ export function useForm(options = {}) {
  * Validadores comunes
  */
 export const validators = {
-  required: (message = 'Este campo es obligatorio') => (value) => {
-    if (value === null || value === undefined || value === '') {
-      return message
-    }
-    if (Array.isArray(value) && value.length === 0) {
-      return message
-    }
-    return null
-  },
-  
-  email: (message = 'Email no válido') => (value) => {
-    if (!value) return null
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    return emailRegex.test(value) ? null : message
-  },
-  
+  required:
+    (message = 'Este campo es obligatorio') =>
+    (value) => {
+      if (value === null || value === undefined || value === '') {
+        return message
+      }
+      if (Array.isArray(value) && value.length === 0) {
+        return message
+      }
+      return null
+    },
+
+  email:
+    (message = 'Email no válido') =>
+    (value) => {
+      if (!value) return null
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      return emailRegex.test(value) ? null : message
+    },
+
   minLength: (min, message) => (value) => {
     if (!value) return null
     const msg = message || `Mínimo ${min} caracteres`
     return String(value).length >= min ? null : msg
   },
-  
+
   maxLength: (max, message) => (value) => {
     if (!value) return null
     const msg = message || `Máximo ${max} caracteres`
     return String(value).length <= max ? null : msg
   },
-  
+
   min: (min, message) => (value) => {
     if (value === null || value === undefined) return null
     const msg = message || `Mínimo ${min}`
     return Number(value) >= min ? null : msg
   },
-  
+
   max: (max, message) => (value) => {
     if (value === null || value === undefined) return null
     const msg = message || `Máximo ${max}`
     return Number(value) <= max ? null : msg
   },
-  
-  pattern: (regex, message = 'Formato no válido') => (value) => {
-    if (!value) return null
-    return regex.test(value) ? null : message
-  },
-  
-  match: (fieldToMatch, message = 'Los campos no coinciden') => (value, form) => {
-    return value === form[fieldToMatch] ? null : message
-  },
+
+  pattern:
+    (regex, message = 'Formato no válido') =>
+    (value) => {
+      if (!value) return null
+      return regex.test(value) ? null : message
+    },
+
+  match:
+    (fieldToMatch, message = 'Los campos no coinciden') =>
+    (value, form) => {
+      return value === form[fieldToMatch] ? null : message
+    },
 }

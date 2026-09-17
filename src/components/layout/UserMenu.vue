@@ -2,7 +2,7 @@
   <div class="user-menu-wrapper">
     <q-btn flat class="user-menu-btn" no-caps>
       <q-avatar size="36px" class="user-avatar">
-        <img v-if="user?.avatar" :src="user.avatar" :alt="userName" @error="handleError">
+        <img v-if="user?.avatar" :src="user.avatar" :alt="userName" @error="handleError" />
         <span v-else class="avatar-initials" :style="avatarStyle">{{ userInitials }}</span>
       </q-avatar>
       <div class="user-info">
@@ -15,8 +15,10 @@
         <div class="user-dropdown">
           <div class="user-dropdown-header">
             <q-avatar size="56px" class="user-avatar-large">
-              <img v-if="user?.avatar" :src="user.avatar" @error="handleError">
-              <span v-else class="avatar-initials-large" :style="avatarStyle">{{ userInitials }}</span>
+              <img v-if="user?.avatar" :src="user.avatar" @error="handleError" />
+              <span v-else class="avatar-initials-large" :style="avatarStyle">{{
+                userInitials
+              }}</span>
             </q-avatar>
             <div class="user-dropdown-info">
               <div class="user-dropdown-name">{{ userName }}</div>
@@ -28,11 +30,15 @@
             <div class="menu-section-title">Cuenta</div>
             <q-list dense class="menu-list">
               <q-item clickable v-ripple class="menu-item" @click="$emit('profile')">
-                <q-item-section avatar><q-icon name="person_outline" class="menu-item-icon" /></q-item-section>
+                <q-item-section avatar
+                  ><q-icon name="person_outline" class="menu-item-icon"
+                /></q-item-section>
                 <q-item-section>Mi perfil</q-item-section>
               </q-item>
               <q-item clickable v-ripple class="menu-item" @click="$emit('settings')">
-                <q-item-section avatar><q-icon name="settings" class="menu-item-icon" /></q-item-section>
+                <q-item-section avatar
+                  ><q-icon name="settings" class="menu-item-icon"
+                /></q-item-section>
                 <q-item-section>Configuración</q-item-section>
               </q-item>
             </q-list>
@@ -40,7 +46,9 @@
           <q-separator class="menu-separator" />
           <div class="menu-footer">
             <q-item clickable v-ripple class="menu-item logout-item" @click="$emit('logout')">
-              <q-item-section avatar><q-icon name="logout" class="menu-item-icon" /></q-item-section>
+              <q-item-section avatar
+                ><q-icon name="logout" class="menu-item-icon"
+              /></q-item-section>
               <q-item-section>Cerrar sesión</q-item-section>
             </q-item>
           </div>
@@ -54,7 +62,7 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  user: { type: Object, default: null }
+  user: { type: Object, default: null },
 })
 
 defineEmits(['profile', 'settings', 'logout'])
@@ -68,7 +76,7 @@ const userInitials = computed(() => {
   return names[0].substring(0, 2).toUpperCase()
 })
 
-const userRole = computed(() => props.user?.roles?.includes('ROLE_ADMIN') ? 'Admin' : 'Usuario')
+const userRole = computed(() => (props.user?.roles?.includes('ROLE_ADMIN') ? 'Admin' : 'Usuario'))
 
 const getAvatarColor = (str) => {
   if (!str) return { bg: 'linear-gradient(135deg, #ff8f38 0%, #e67e2e 100%)', color: '#fff' }
@@ -80,7 +88,7 @@ const getAvatarColor = (str) => {
   ]
   let hash = 0
   for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) - hash) + str.charCodeAt(i)
+    hash = (hash << 5) - hash + str.charCodeAt(i)
     hash = hash & hash
   }
   return colors[Math.abs(hash) % colors.length]
@@ -91,7 +99,7 @@ const avatarStyle = computed(() => {
   return { background: color.bg, color: color.color }
 })
 
-const handleError = () => { }
+const handleError = () => {}
 </script>
 
 <style scoped>

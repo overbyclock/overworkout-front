@@ -32,50 +32,46 @@ import { extractItems, extractErrorMessage } from '@/utils/api-helpers'
 
 /**
  * Composable para operaciones CRUD genéricas con manejo de estado
- * 
+ *
  * @param {Object} service - Servicio con métodos getAll, getById, create, update, delete
  * @param {CrudOptions} [options={}] - Opciones de configuración
  * @returns {CrudState & CrudMethods} Estado y métodos CRUD
- * 
+ *
  * @example
  * const { items, loading, fetchAll, create } = useCrud(userService, { entityName: 'usuario' })
- * 
+ *
  * // Cargar datos
  * await fetchAll()
- * 
+ *
  * // Crear elemento
  * await create({ name: 'John' })
  */
 export function useCrud(service, options = {}) {
   const $q = useQuasar()
-  
-  const {
-    entityName = 'elemento',
-    showNotifications = true,
-    onError,
-  } = options
+
+  const { entityName = 'elemento', showNotifications = true, onError } = options
 
   /** @type {import('vue').Ref<Array>} */
   const items = ref([])
-  
+
   /** @type {import('vue').Ref<boolean>} */
   const loading = ref(false)
-  
+
   /** @type {import('vue').Ref<boolean>} */
   const saving = ref(false)
-  
+
   /** @type {import('vue').Ref<boolean>} */
   const deleting = ref(false)
-  
+
   /** @type {import('vue').Ref<string|null>} */
   const error = ref(null)
-  
+
   /** @type {import('vue').Ref<boolean>} */
   const authError = ref(false)
 
   /** @type {import('vue').ComputedRef<boolean>} */
   const isEmpty = computed(() => items.value.length === 0)
-  
+
   /** @type {import('vue').ComputedRef<number>} */
   const count = computed(() => items.value.length)
 
@@ -88,7 +84,7 @@ export function useCrud(service, options = {}) {
     loading.value = true
     error.value = null
     authError.value = false
-    
+
     try {
       const response = await service.getAll(params)
       items.value = extractItems(response)
@@ -113,10 +109,10 @@ export function useCrud(service, options = {}) {
    */
   const create = async (data, options = {}) => {
     saving.value = true
-    
+
     try {
       const result = await service.create(data)
-      
+
       if (options.showNotification !== false && showNotifications) {
         $q.notify({
           type: 'positive',
@@ -124,11 +120,11 @@ export function useCrud(service, options = {}) {
           position: 'top',
         })
       }
-      
+
       if (options.refresh !== false) {
         await fetchAll()
       }
-      
+
       return result
     } catch (err) {
       handleError(err, options.errorMessage || `Error al crear ${entityName.toLowerCase()}`)
@@ -147,10 +143,10 @@ export function useCrud(service, options = {}) {
    */
   const update = async (id, data, options = {}) => {
     saving.value = true
-    
+
     try {
       const result = await service.update(id, data)
-      
+
       if (options.showNotification !== false && showNotifications) {
         $q.notify({
           type: 'positive',
@@ -158,11 +154,11 @@ export function useCrud(service, options = {}) {
           position: 'top',
         })
       }
-      
+
       if (options.refresh !== false) {
         await fetchAll()
       }
-      
+
       return result
     } catch (err) {
       handleError(err, options.errorMessage || `Error al actualizar ${entityName.toLowerCase()}`)
@@ -180,10 +176,10 @@ export function useCrud(service, options = {}) {
    */
   const remove = async (id, options = {}) => {
     deleting.value = true
-    
+
     try {
       await service.delete(id)
-      
+
       if (options.showNotification !== false && showNotifications) {
         $q.notify({
           type: 'positive',
@@ -191,11 +187,11 @@ export function useCrud(service, options = {}) {
           position: 'top',
         })
       }
-      
+
       if (options.refresh !== false) {
         await fetchAll()
       }
-      
+
       return true
     } catch (err) {
       handleError(err, options.errorMessage || `Error al eliminar ${entityName.toLowerCase()}`)
@@ -213,7 +209,7 @@ export function useCrud(service, options = {}) {
    */
   const handleError = (err, defaultMessage) => {
     console.error('CRUD Error:', err)
-    
+
     if (err.response?.status === 401) {
       authError.value = true
       error.value = 'Sesión expirada'
@@ -228,7 +224,7 @@ export function useCrud(service, options = {}) {
     } else {
       const message = extractErrorMessage(err) || defaultMessage
       error.value = message
-      
+
       if (showNotifications) {
         $q.notify({
           type: 'negative',
@@ -237,7 +233,7 @@ export function useCrud(service, options = {}) {
           timeout: 5000,
         })
       }
-      
+
       if (onError) {
         onError(err, message)
       }
@@ -268,7 +264,7 @@ export function useCrud(service, options = {}) {
     authError,
     isEmpty,
     count,
-    
+
     // Métodos
     fetchAll,
     create,

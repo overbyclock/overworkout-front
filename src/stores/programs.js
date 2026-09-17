@@ -15,14 +15,12 @@ export const useProgramsStore = defineStore('programs', () => {
   const totalPrograms = computed(() => programs.value.length)
   const isEmpty = computed(() => programs.value.length === 0)
   const hasError = computed(() => !!error.value)
-  
-  const activePrograms = computed(() => 
-    programs.value.filter(p => p.isActive !== false)
-  )
-  
+
+  const activePrograms = computed(() => programs.value.filter((p) => p.isActive !== false))
+
   const programsByDiscipline = computed(() => {
     const grouped = {}
-    programs.value.forEach(p => {
+    programs.value.forEach((p) => {
       const discipline = p.discipline || 'general'
       if (!grouped[discipline]) grouped[discipline] = []
       grouped[discipline].push(p)
@@ -30,15 +28,13 @@ export const useProgramsStore = defineStore('programs', () => {
     return grouped
   })
 
-  const publicPrograms = computed(() => 
-    programs.value.filter(p => p.isPublic === true)
-  )
+  const publicPrograms = computed(() => programs.value.filter((p) => p.isPublic === true))
 
   // Actions
   const fetchPrograms = async () => {
     loading.value = true
     error.value = null
-    
+
     try {
       const response = await programService.getAll()
       programs.value = extractItems(response)
@@ -52,7 +48,7 @@ export const useProgramsStore = defineStore('programs', () => {
   }
 
   const getProgramById = (id) => {
-    return programs.value.find(p => p.id === id)
+    return programs.value.find((p) => p.id === id)
   }
 
   const createProgram = async (programData) => {
@@ -97,7 +93,7 @@ export const useProgramsStore = defineStore('programs', () => {
     loading,
     error,
     selectedProgram,
-    
+
     // Getters
     allPrograms,
     totalPrograms,
@@ -106,7 +102,7 @@ export const useProgramsStore = defineStore('programs', () => {
     activePrograms,
     programsByDiscipline,
     publicPrograms,
-    
+
     // Actions
     fetchPrograms,
     getProgramById,

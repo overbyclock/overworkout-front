@@ -27,7 +27,7 @@
           </div>
           <h1 class="brand-title">OverWorkout</h1>
           <p class="brand-tagline">Tu plataforma de entrenamiento personalizado</p>
-          
+
           <div class="brand-features">
             <div class="feature-item">
               <div class="feature-icon">
@@ -71,9 +71,9 @@
               <label class="input-label">Email</label>
               <div class="input-wrapper" :class="{ focused: emailFocused }">
                 <q-icon name="mail_outline" class="input-icon" />
-                <input 
-                  v-model="email" 
-                  type="email" 
+                <input
+                  v-model="email"
+                  type="email"
                   placeholder="tu@email.com"
                   @focus="emailFocused = true"
                   @blur="emailFocused = false"
@@ -87,19 +87,15 @@
               <label class="input-label">Contraseña</label>
               <div class="input-wrapper" :class="{ focused: passwordFocused }">
                 <q-icon name="lock_outline" class="input-icon" />
-                <input 
-                  v-model="password" 
+                <input
+                  v-model="password"
                   :type="showPassword ? 'text' : 'password'"
                   placeholder="••••••••"
                   @focus="passwordFocused = true"
                   @blur="passwordFocused = false"
                   class="custom-input"
                 />
-                <button 
-                  type="button"
-                  class="toggle-password"
-                  @click="showPassword = !showPassword"
-                >
+                <button type="button" class="toggle-password" @click="showPassword = !showPassword">
                   <q-icon :name="showPassword ? 'visibility_off' : 'visibility'" />
                 </button>
               </div>
@@ -116,8 +112,8 @@
             </div>
 
             <!-- Submit Button -->
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               class="submit-btn"
               :class="{ loading: loading }"
               :disabled="loading || !email || !password"
@@ -190,19 +186,19 @@ const error = ref(null)
 
 const handleLogin = async () => {
   if (!email.value || !password.value) return
-  
+
   loading.value = true
   error.value = null
-  
+
   try {
     await authStore.login({
       email: email.value,
-      password: password.value
+      password: password.value,
     })
     router.push({ name: 'admin-dashboard' })
   } catch (err) {
     error.value = err.message || 'Error al iniciar sesión'
-    setTimeout(() => error.value = null, 5000)
+    setTimeout(() => (error.value = null), 5000)
   } finally {
     loading.value = false
   }
@@ -226,8 +222,11 @@ const handleLogin = async () => {
 .bg-pattern {
   position: absolute;
   inset: 0;
-  background-image: 
-    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 0
+  );
   background-size: 40px 40px;
   pointer-events: none;
 }
@@ -301,8 +300,13 @@ const handleLogin = async () => {
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-20px) rotate(5deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
 }
 
 /* ===== MAIN CONTAINER ===== */
@@ -316,7 +320,7 @@ const handleLogin = async () => {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 
+  box-shadow:
     0 40px 80px rgba(0, 0, 0, 0.4),
     0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   position: relative;
@@ -339,7 +343,7 @@ const handleLogin = async () => {
   content: '';
   position: absolute;
   inset: 0;
-  background: 
+  background:
     radial-gradient(circle at 30% 70%, rgba(255, 143, 56, 0.15) 0%, transparent 50%),
     radial-gradient(circle at 70% 30%, rgba(56, 178, 172, 0.1) 0%, transparent 50%);
 }
@@ -358,7 +362,7 @@ const handleLogin = async () => {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 32px;
   padding: 20px;
-  box-shadow: 
+  box-shadow:
     0 20px 60px rgba(0, 0, 0, 0.3),
     0 0 0 1px rgba(255, 143, 56, 0.3) inset;
 }
@@ -682,7 +686,12 @@ const handleLogin = async () => {
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 100%
+  );
 }
 
 .divider span {

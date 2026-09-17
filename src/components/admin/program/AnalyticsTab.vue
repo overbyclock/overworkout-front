@@ -2,7 +2,14 @@
   <div class="tab-content">
     <div class="section-header">
       <h2>Analíticas del Programa</h2>
-      <q-select v-model="timeRange" :options="timeOptions" dense outlined dark style="width: 150px;" />
+      <q-select
+        v-model="timeRange"
+        :options="timeOptions"
+        dense
+        outlined
+        dark
+        style="width: 150px"
+      />
     </div>
 
     <div class="analytics-grid">
@@ -82,7 +89,7 @@ const props = defineProps({
   stats: { type: Object, required: true },
   progressChart: { type: Array, default: () => [] },
   pieData: { type: Array, default: () => [] },
-  skillStats: { type: Array, default: () => [] }
+  skillStats: { type: Array, default: () => [] },
 })
 
 const timeRange = ref('Últimos 6 meses')
@@ -92,7 +99,7 @@ const pieChartStyle = computed(() => {
   if (!props.pieData.length) return {}
   let gradient = 'conic-gradient('
   let currentDeg = 0
-  props.pieData.forEach(slice => {
+  props.pieData.forEach((slice) => {
     const deg = (slice.percent / 100) * 360
     gradient += `${slice.color} ${currentDeg}deg ${currentDeg + deg}deg, `
     currentDeg += deg
@@ -290,7 +297,7 @@ const pieChartStyle = computed(() => {
   .analytics-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  
+
   .chart-card.large,
   .chart-card.wide {
     grid-column: span 2;
@@ -301,17 +308,17 @@ const pieChartStyle = computed(() => {
   .analytics-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .chart-card.large,
   .chart-card.wide {
     grid-column: span 1;
   }
-  
+
   .completion-stats {
     flex-direction: column;
     gap: 16px;
   }
-  
+
   .completion-item {
     min-width: auto;
   }

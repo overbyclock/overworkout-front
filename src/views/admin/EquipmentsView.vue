@@ -22,7 +22,7 @@
               type="text"
               placeholder="Buscar equipamiento..."
               class="search-input"
-            >
+            />
             <q-btn
               v-if="searchQuery"
               flat
@@ -97,31 +97,75 @@
           <q-icon name="sports_gymnastics" size="64px" color="grey-6" />
           <h3>No hay equipamiento</h3>
           <p>Añade equipos para usarlos en tus ejercicios</p>
-          <q-btn color="primary" icon="add" label="Añadir Equipo" no-caps @click="openCreateDialog" />
+          <q-btn
+            color="primary"
+            icon="add"
+            label="Añadir Equipo"
+            no-caps
+            @click="openCreateDialog"
+          />
         </div>
 
-        <div
-          v-for="equipment in paginatedEquipments"
-          :key="equipment.id"
-          class="equipment-card"
-        >
+        <div v-for="equipment in paginatedEquipments" :key="equipment.id" class="equipment-card">
           <!-- Header -->
           <div class="equipment-header" :class="equipment.category">
             <h3 class="equipment-name">{{ equipment.name }}</h3>
-            <p v-if="equipment.description" class="equipment-description">{{ equipment.description }}</p>
+            <p v-if="equipment.description" class="equipment-description">
+              {{ equipment.description }}
+            </p>
           </div>
 
           <!-- Actions -->
           <div class="equipment-actions">
-            <q-btn flat dense icon="play_circle" label="YouTube" color="grey-5" size="sm" no-caps @click="searchEquipment(equipment, 'youtube')" />
-            <q-btn flat dense icon="search" label="Google" color="grey-5" size="sm" no-caps @click="searchEquipment(equipment, 'google')" />
-            <q-btn flat dense icon="edit" label="Editar" color="primary" size="sm" no-caps @click="editEquipment(equipment)" />
-            <q-btn flat dense icon="delete" label="Eliminar" color="negative" size="sm" no-caps @click="confirmDelete(equipment)" />
+            <q-btn
+              flat
+              dense
+              icon="play_circle"
+              label="YouTube"
+              color="grey-5"
+              size="sm"
+              no-caps
+              @click="searchEquipment(equipment, 'youtube')"
+            />
+            <q-btn
+              flat
+              dense
+              icon="search"
+              label="Google"
+              color="grey-5"
+              size="sm"
+              no-caps
+              @click="searchEquipment(equipment, 'google')"
+            />
+            <q-btn
+              flat
+              dense
+              icon="edit"
+              label="Editar"
+              color="primary"
+              size="sm"
+              no-caps
+              @click="editEquipment(equipment)"
+            />
+            <q-btn
+              flat
+              dense
+              icon="delete"
+              label="Eliminar"
+              color="negative"
+              size="sm"
+              no-caps
+              @click="confirmDelete(equipment)"
+            />
           </div>
 
           <!-- Category & Weight -->
           <div class="equipment-meta">
-            <div v-if="equipment.category && equipment.category !== 'general'" class="category-tag" :class="equipment.category">
+            <div
+              v-if="equipment.category && equipment.category !== 'general'"
+              class="category-tag"
+              :class="equipment.category"
+            >
               <q-icon :name="getCategoryIcon(equipment.category)" size="14px" />
               <span>{{ getCategoryLabel(equipment.category) }}</span>
             </div>
@@ -142,7 +186,7 @@
                   v-for="option in itemsPerPageOptions"
                   :key="option.value"
                   class="per-page-pill"
-                  :class="{ 'active': itemsPerPage === option.value }"
+                  :class="{ active: itemsPerPage === option.value }"
                   @click="itemsPerPage = option.value"
                 >
                   {{ option.label }}
@@ -177,23 +221,54 @@
       <div class="form-grid">
         <div class="form-group">
           <label>Nombre *</label>
-          <q-input v-model="equipmentForm.name" outlined dark dense placeholder="Ej: Mancuernas"
-            :rules="[val => !!val || 'El nombre es obligatorio']" />
+          <q-input
+            v-model="equipmentForm.name"
+            outlined
+            dark
+            dense
+            placeholder="Ej: Mancuernas"
+            :rules="[(val) => !!val || 'El nombre es obligatorio']"
+          />
         </div>
         <div class="form-group">
           <label>Categoría</label>
-          <q-select v-model="equipmentForm.category" :options="categoryOptions" outlined dark dense emit-value
-            map-options option-value="value" option-label="label" placeholder="Selecciona categoría" />
+          <q-select
+            v-model="equipmentForm.category"
+            :options="categoryOptions"
+            outlined
+            dark
+            dense
+            emit-value
+            map-options
+            option-value="value"
+            option-label="label"
+            placeholder="Selecciona categoría"
+          />
         </div>
         <div class="form-group full-width">
           <label>Descripción</label>
-          <q-input v-model="equipmentForm.description" outlined dark dense type="textarea" rows="3"
-            placeholder="Describe el equipamiento..." />
+          <q-input
+            v-model="equipmentForm.description"
+            outlined
+            dark
+            dense
+            type="textarea"
+            rows="3"
+            placeholder="Describe el equipamiento..."
+          />
         </div>
         <div class="form-group">
           <label>Peso (kg) - Opcional</label>
-          <q-input v-model.number="equipmentForm.weight" outlined dark dense type="number" min="0" step="0.5"
-            placeholder="0.0" />
+          <q-input
+            v-model.number="equipmentForm.weight"
+            outlined
+            dark
+            dense
+            type="number"
+            min="0"
+            step="0.5"
+            placeholder="0.0"
+          />
         </div>
       </div>
     </FormDialog>
@@ -244,7 +319,7 @@ const equipmentForm = ref({
   name: '',
   description: '',
   category: '',
-  weight: null
+  weight: null,
 })
 
 // Options
@@ -253,7 +328,7 @@ const itemsPerPageOptions = [
   { label: '20', value: 20 },
   { label: '30', value: 30 },
   { label: '40', value: 40 },
-  { label: '50', value: 50 }
+  { label: '50', value: 50 },
 ]
 
 const categoryFilterOptions = [
@@ -275,8 +350,20 @@ const categoryOptions = [
 
 // Computed
 const stats = computed(() => [
-  { value: equipmentsStore.totalEquipments, label: 'Total Equipos', icon: 'sports_gymnastics', bgColor: 'rgba(255, 107, 107, 0.2)', iconColor: 'red' },
-  { value: equipmentsStore.usedInExercisesCount, label: 'En Uso', icon: 'fitness_center', bgColor: 'rgba(255, 143, 56, 0.2)', iconColor: 'primary' },
+  {
+    value: equipmentsStore.totalEquipments,
+    label: 'Total Equipos',
+    icon: 'sports_gymnastics',
+    bgColor: 'rgba(255, 107, 107, 0.2)',
+    iconColor: 'red',
+  },
+  {
+    value: equipmentsStore.usedInExercisesCount,
+    label: 'En Uso',
+    icon: 'fitness_center',
+    bgColor: 'rgba(255, 143, 56, 0.2)',
+    iconColor: 'primary',
+  },
 ])
 
 const filteredEquipments = computed(() => {
@@ -284,14 +371,14 @@ const filteredEquipments = computed(() => {
 
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
-    result = result.filter(eq =>
-      eq.name?.toLowerCase().includes(query) ||
-      eq.description?.toLowerCase().includes(query)
+    result = result.filter(
+      (eq) =>
+        eq.name?.toLowerCase().includes(query) || eq.description?.toLowerCase().includes(query),
     )
   }
 
   if (categoryFilter.value !== 'all') {
-    result = result.filter(eq => eq.category === categoryFilter.value)
+    result = result.filter((eq) => eq.category === categoryFilter.value)
   }
 
   return result
@@ -319,22 +406,22 @@ const fetchEquipments = async () => {
 
 const getCategoryLabel = (category) => {
   const labels = {
-    'barras': 'Barras',
-    'pesos_libres': 'Pesos Libres',
-    'bancos_soportes': 'Bancos y Soportes',
-    'accesorios': 'Accesorios',
-    'maquinas': 'Máquinas',
+    barras: 'Barras',
+    pesos_libres: 'Pesos Libres',
+    bancos_soportes: 'Bancos y Soportes',
+    accesorios: 'Accesorios',
+    maquinas: 'Máquinas',
   }
   return labels[category] || category
 }
 
 const getCategoryIcon = (category) => {
   const icons = {
-    'barras': 'horizontal_rule',
-    'pesos_libres': 'fitness_center',
-    'bancos_soportes': 'single_bed',
-    'accesorios': 'construction',
-    'maquinas': 'settings',
+    barras: 'horizontal_rule',
+    pesos_libres: 'fitness_center',
+    bancos_soportes: 'single_bed',
+    accesorios: 'construction',
+    maquinas: 'settings',
   }
   return icons[category] || 'sports_gymnastics'
 }
@@ -353,9 +440,10 @@ const openCreateDialog = () => {
 
 const searchEquipment = (equipment, platform) => {
   const query = encodeURIComponent(`${equipment.name} ejercicio tutorial`)
-  const url = platform === 'youtube'
-    ? `https://www.youtube.com/results?search_query=${query}`
-    : `https://www.google.com/search?q=${query}&tbm=vid`
+  const url =
+    platform === 'youtube'
+      ? `https://www.youtube.com/results?search_query=${query}`
+      : `https://www.google.com/search?q=${query}&tbm=vid`
   window.open(url, '_blank')
 }
 
@@ -477,12 +565,16 @@ onMounted(() => {
   font-weight: 500;
   outline: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .search-box-modern .search-input:focus {
   border-color: #ff8f38;
-  box-shadow: 0 4px 30px rgba(255, 143, 56, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 4px 30px rgba(255, 143, 56, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   background: rgba(0, 0, 0, 0.5);
 }
 

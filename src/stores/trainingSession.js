@@ -72,9 +72,7 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
       .reverse()
       .find((s) => s.position < currentPosition.value && s.type === 'exercise')
 
-    const anchor = preferNext
-      ? (nextExercise ?? prevExercise)
-      : (prevExercise ?? nextExercise)
+    const anchor = preferNext ? (nextExercise ?? prevExercise) : (prevExercise ?? nextExercise)
     if (!anchor) return null
 
     return blocks.value.find((b) => b.positions.includes(anchor.position)) ?? null
@@ -84,7 +82,12 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
     blocks.value.map((b) => {
       const blockSteps = steps.value.filter((s) => b.positions.includes(s.position))
       const done = blockSteps.filter((s) => s.status !== 'pending').length
-      return { ...b, total: blockSteps.length, done, active: b.positions.includes(currentPosition.value) }
+      return {
+        ...b,
+        total: blockSteps.length,
+        done,
+        active: b.positions.includes(currentPosition.value),
+      }
     }),
   )
 

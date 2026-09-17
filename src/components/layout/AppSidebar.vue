@@ -1,6 +1,12 @@
 <template>
-  <q-drawer :model-value="modelValue" show-if-above :width="280" :breakpoint="1023" class="modern-sidebar"
-    @update:model-value="$emit('update:modelValue', $event)">
+  <q-drawer
+    :model-value="modelValue"
+    show-if-above
+    :width="280"
+    :breakpoint="1023"
+    class="modern-sidebar"
+    @update:model-value="$emit('update:modelValue', $event)"
+  >
     <!-- Logo Section -->
     <div class="sidebar-brand">
       <div class="brand-logo">
@@ -52,7 +58,7 @@ const logoUrl = import.meta.env.BASE_URL + 'logo.png'
 
 defineProps({
   modelValue: { type: Boolean, default: false },
-  activeRoute: { type: String, default: '' }
+  activeRoute: { type: String, default: '' },
 })
 
 defineEmits(['update:modelValue'])

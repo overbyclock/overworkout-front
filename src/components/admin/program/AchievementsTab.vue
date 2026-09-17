@@ -6,14 +6,20 @@
     </div>
 
     <div class="achievements-grid">
-      <div v-for="achievement in achievements" :key="achievement.id" class="achievement-card"
-        :class="achievement.category">
+      <div
+        v-for="achievement in achievements"
+        :key="achievement.id"
+        class="achievement-card"
+        :class="achievement.category"
+      >
         <div class="achievement-icon">{{ achievement.icon }}</div>
         <div class="achievement-info">
           <h4>{{ achievement.name }}</h4>
           <p>{{ achievement.description }}</p>
           <div class="achievement-meta">
-            <q-badge :color="getCategoryColor(achievement.category)">{{ achievement.category }}</q-badge>
+            <q-badge :color="getCategoryColor(achievement.category)">{{
+              achievement.category
+            }}</q-badge>
             <span class="xp-badge">+{{ achievement.xpReward }} XP</span>
           </div>
         </div>
@@ -24,15 +30,18 @@
 
 <script setup>
 defineProps({
-  achievements: { type: Array, required: true }
+  achievements: { type: Array, required: true },
 })
 
 defineEmits(['add'])
 
 const getCategoryColor = (category) => {
   const colors = {
-    progress: 'positive', skill: 'primary', consistency: 'warning',
-    volume: 'accent', social: 'info'
+    progress: 'positive',
+    skill: 'primary',
+    consistency: 'warning',
+    volume: 'accent',
+    social: 'info',
   }
   return colors[category] || 'grey'
 }

@@ -16,12 +16,12 @@ export function usePagination(options = {}) {
   const total = ref(0)
 
   const totalPages = computed(() => Math.ceil(total.value / itemsPerPage.value))
-  
+
   const from = computed(() => {
     if (total.value === 0) return 0
     return (page.value - 1) * itemsPerPage.value + 1
   })
-  
+
   const to = computed(() => {
     return Math.min(page.value * itemsPerPage.value, total.value)
   })
@@ -101,11 +101,11 @@ export function usePagination(options = {}) {
     const pages = []
     let start = Math.max(1, page.value - Math.floor(maxVisible / 2))
     let end = Math.min(totalPages.value, start + maxVisible - 1)
-    
+
     if (end - start < maxVisible - 1) {
       start = Math.max(1, end - maxVisible + 1)
     }
-    
+
     for (let i = start; i <= end; i++) {
       pages.push(i)
     }
@@ -127,14 +127,14 @@ export function usePagination(options = {}) {
     itemsPerPage,
     total,
     itemsPerPageOptions,
-    
+
     // Computed
     totalPages,
     from,
     to,
     canGoPrevious,
     canGoNext,
-    
+
     // Métodos
     goToPage,
     previous,

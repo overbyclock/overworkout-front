@@ -1,5 +1,9 @@
 <template>
-  <q-dialog :model-value="modelValue" persistent @update:model-value="$emit('update:modelValue', $event)">
+  <q-dialog
+    :model-value="modelValue"
+    persistent
+    @update:model-value="$emit('update:modelValue', $event)"
+  >
     <q-card class="dialog-card" :class="{ 'delete-dialog': isDelete }">
       <q-card-section class="dialog-header">
         <template v-if="isDelete">

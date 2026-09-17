@@ -15,10 +15,10 @@ export const useEquipmentsStore = defineStore('equipments', () => {
   const totalEquipments = computed(() => equipments.value.length)
   const isEmpty = computed(() => equipments.value.length === 0)
   const hasError = computed(() => !!error.value)
-  
+
   const equipmentsByCategory = computed(() => {
     const grouped = {}
-    equipments.value.forEach(eq => {
+    equipments.value.forEach((eq) => {
       const category = eq.category || 'general'
       if (!grouped[category]) grouped[category] = []
       grouped[category].push(eq)
@@ -28,7 +28,7 @@ export const useEquipmentsStore = defineStore('equipments', () => {
 
   const usedInExercisesCount = computed(() => {
     const usedEquipmentIds = new Set()
-    exercises.value.forEach(ex => {
+    exercises.value.forEach((ex) => {
       if (ex.equipment?.id) {
         usedEquipmentIds.add(ex.equipment.id)
       }
@@ -38,20 +38,20 @@ export const useEquipmentsStore = defineStore('equipments', () => {
 
   const unusedEquipments = computed(() => {
     const usedIds = new Set()
-    exercises.value.forEach(ex => {
+    exercises.value.forEach((ex) => {
       if (ex.equipment?.id) usedIds.add(ex.equipment.id)
     })
-    return equipments.value.filter(eq => !usedIds.has(eq.id))
+    return equipments.value.filter((eq) => !usedIds.has(eq.id))
   })
 
   // Actions
   const fetchEquipments = async () => {
     loading.value = true
     error.value = null
-    
+
     try {
       const response = await equipmentService.getAll()
-      
+
       if (response['hydra:member']) {
         equipments.value = response['hydra:member']
       } else if (response.member) {
@@ -61,7 +61,7 @@ export const useEquipmentsStore = defineStore('equipments', () => {
       } else {
         equipments.value = []
       }
-      
+
       return equipments.value
     } catch (err) {
       error.value = err.message || 'Error al cargar equipamiento'
@@ -74,13 +74,13 @@ export const useEquipmentsStore = defineStore('equipments', () => {
   const fetchWithExercises = async () => {
     loading.value = true
     error.value = null
-    
+
     try {
       const [equipResponse, exerciseResponse] = await Promise.all([
         equipmentService.getAll(),
-        exerciseService.getAll()
+        exerciseService.getAll(),
       ])
-      
+
       // Parse equipments
       if (equipResponse['hydra:member']) {
         equipments.value = equipResponse['hydra:member']
@@ -91,7 +91,7 @@ export const useEquipmentsStore = defineStore('equipments', () => {
       } else {
         equipments.value = []
       }
-      
+
       // Parse exercises
       if (exerciseResponse['hydra:member']) {
         exercises.value = exerciseResponse['hydra:member']
@@ -102,7 +102,7 @@ export const useEquipmentsStore = defineStore('equipments', () => {
       } else {
         exercises.value = []
       }
-      
+
       return { equipments: equipments.value, exercises: exercises.value }
     } catch (err) {
       error.value = err.message || 'Error al cargar datos'
@@ -113,7 +113,7 @@ export const useEquipmentsStore = defineStore('equipments', () => {
   }
 
   const getEquipmentById = (id) => {
-    return equipments.value.find(e => e.id === id)
+    return equipments.value.find((e) => e.id === id)
   }
 
   const createEquipment = async (equipmentData) => {
@@ -160,7 +160,7 @@ export const useEquipmentsStore = defineStore('equipments', () => {
     loading,
     error,
     selectedEquipment,
-    
+
     // Getters
     allEquipments,
     totalEquipments,
@@ -169,7 +169,7 @@ export const useEquipmentsStore = defineStore('equipments', () => {
     equipmentsByCategory,
     usedInExercisesCount,
     unusedEquipments,
-    
+
     // Actions
     fetchEquipments,
     fetchWithExercises,

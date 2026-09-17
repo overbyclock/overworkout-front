@@ -3,7 +3,7 @@ import { useFilters } from '../useFilters'
 
 /**
  * Tests for useFilters composable
- * 
+ *
  * Example tests demonstrating composable testing patterns.
  * Note: Full testing requires @vue/test-utils and proper Vue setup.
  */

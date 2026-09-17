@@ -17,11 +17,13 @@ defineProps({
   stats: {
     type: Array,
     required: true,
-    validator: (stats) => stats.every(stat => 
-      Object.prototype.hasOwnProperty.call(stat, 'value') && 
-      Object.prototype.hasOwnProperty.call(stat, 'label') && 
-      Object.prototype.hasOwnProperty.call(stat, 'icon')
-    ),
+    validator: (stats) =>
+      stats.every(
+        (stat) =>
+          Object.prototype.hasOwnProperty.call(stat, 'value') &&
+          Object.prototype.hasOwnProperty.call(stat, 'label') &&
+          Object.prototype.hasOwnProperty.call(stat, 'icon'),
+      ),
   },
 })
 

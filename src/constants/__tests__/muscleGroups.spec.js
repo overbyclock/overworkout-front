@@ -38,7 +38,7 @@ describe('Muscle Groups Constants', () => {
     })
 
     it('each option has value and label', () => {
-      MUSCLE_GROUP_OPTIONS.forEach(option => {
+      MUSCLE_GROUP_OPTIONS.forEach((option) => {
         expect(option).toHaveProperty('value')
         expect(option).toHaveProperty('label')
         expect(typeof option.value).toBe('string')

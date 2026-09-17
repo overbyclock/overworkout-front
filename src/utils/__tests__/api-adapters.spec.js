@@ -26,11 +26,11 @@ describe('api-adapters', () => {
                   {
                     reps: 10,
                     restBetweenSets: 30,
-                    exercise: { id: 1, name: 'Push Up', difficultyRating: 1 }
-                  }
-                ]
-              }
-            ]
+                    exercise: { id: 1, name: 'Push Up', difficultyRating: 1 },
+                  },
+                ],
+              },
+            ],
           },
           {
             name: 'Día 3: Circuit',
@@ -48,13 +48,13 @@ describe('api-adapters', () => {
                   {
                     reps: 15,
                     restBetweenSets: 15,
-                    exercise: { id: 2, name: 'Air Squat', difficultyRating: 1 }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
+                    exercise: { id: 2, name: 'Air Squat', difficultyRating: 1 },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
       }
 
       const result = adaptApiLevelToLegacy(apiLevel)
@@ -74,7 +74,7 @@ describe('api-adapters', () => {
         skillFocus: 'Tuck Planche',
         programVersion: 'v2',
         cyclesCompleted: 2,
-        trainings: []
+        trainings: [],
       }
 
       const result = adaptApiLevelToLegacy(apiLevel)
@@ -90,7 +90,7 @@ describe('api-adapters', () => {
         levelNumber: 1,
         difficultyRating: 1,
         estimatedDurationWeeks: 4,
-        trainings: []
+        trainings: [],
       }
 
       const result = adaptApiLevelToLegacy(apiLevel)
@@ -115,7 +115,7 @@ describe('api-adapters', () => {
             isCircuit: false,
             estimatedDurationMin: 1800,
             estimatedDurationMax: 2400,
-            trainingRounds: []
+            trainingRounds: [],
           },
           {
             name: 'Día 3: Legs',
@@ -125,9 +125,9 @@ describe('api-adapters', () => {
             isCircuit: true,
             estimatedDurationMin: 1200,
             estimatedDurationMax: 1500,
-            trainingRounds: []
-          }
-        ]
+            trainingRounds: [],
+          },
+        ],
       }
 
       const result = adaptApiLevelToLegacy(apiLevel)
@@ -144,19 +144,14 @@ describe('api-adapters', () => {
           {
             isCircuit: true,
             circuitConfig: { rounds: 3, restBetweenRounds: '60s', restBetweenExercises: '15s' },
-            exercises: [
-              { reps: '10' },
-              { reps: '12' }
-            ]
+            exercises: [{ reps: '10' }, { reps: '12' }],
           },
           {
             isCircuit: true,
             circuitConfig: { rounds: 2, restBetweenRounds: '60s', restBetweenExercises: '15s' },
-            exercises: [
-              { reps: '8' }
-            ]
-          }
-        ]
+            exercises: [{ reps: '8' }],
+          },
+        ],
       }
 
       const result = calculateWorkoutTime(session)

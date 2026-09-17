@@ -38,18 +38,13 @@
         </div>
       </div>
 
-      <q-table
-        :rows="users"
-        :columns="columns"
-        row-key="id"
-        class="modern-table"
-        flat
-        bordered
-      >
+      <q-table :rows="users" :columns="columns" row-key="id" class="modern-table" flat bordered>
         <template v-slot:body-cell-level="{ row }">
           <q-td>
             <div class="level-cell">
-              <span class="level-badge" :style="{ backgroundColor: row.levelColor }">{{ row.level }}</span>
+              <span class="level-badge" :style="{ backgroundColor: row.levelColor }">{{
+                row.level
+              }}</span>
               <span class="level-name">{{ row.levelName }}</span>
             </div>
           </q-td>
@@ -92,15 +87,80 @@ const columns = [
 ]
 
 const users = ref([
-  { id: 1, userName: 'Juan Pérez', program: 'Calistenia Master', level: 5, levelName: 'Intermedio I', levelColor: '#facc15', progress: 75, xp: 2450, streak: 12, status: 'active', lastActive: 'Hace 2h' },
-  { id: 2, userName: 'María García', program: 'Calistenia Master', level: 8, levelName: 'Avanzado I', levelColor: '#f97316', progress: 45, xp: 5200, streak: 45, status: 'active', lastActive: 'Hace 1d' },
-  { id: 3, userName: 'Carlos López', program: 'Calistenia Master', level: 3, levelName: 'Principiante II', levelColor: '#4ade80', progress: 90, xp: 890, streak: 5, status: 'active', lastActive: 'Hace 3h' },
-  { id: 4, userName: 'Ana Martínez', program: 'Calistenia Master', level: 11, levelName: 'Experto', levelColor: '#dc2626', progress: 20, xp: 8900, streak: 78, status: 'active', lastActive: 'Hoy' },
-  { id: 5, userName: 'Pedro Ruiz', program: 'Calistenia Master', level: 1, levelName: 'Novato', levelColor: '#10b981', progress: 30, xp: 150, streak: 0, status: 'paused', lastActive: 'Hace 5d' },
+  {
+    id: 1,
+    userName: 'Juan Pérez',
+    program: 'Calistenia Master',
+    level: 5,
+    levelName: 'Intermedio I',
+    levelColor: '#facc15',
+    progress: 75,
+    xp: 2450,
+    streak: 12,
+    status: 'active',
+    lastActive: 'Hace 2h',
+  },
+  {
+    id: 2,
+    userName: 'María García',
+    program: 'Calistenia Master',
+    level: 8,
+    levelName: 'Avanzado I',
+    levelColor: '#f97316',
+    progress: 45,
+    xp: 5200,
+    streak: 45,
+    status: 'active',
+    lastActive: 'Hace 1d',
+  },
+  {
+    id: 3,
+    userName: 'Carlos López',
+    program: 'Calistenia Master',
+    level: 3,
+    levelName: 'Principiante II',
+    levelColor: '#4ade80',
+    progress: 90,
+    xp: 890,
+    streak: 5,
+    status: 'active',
+    lastActive: 'Hace 3h',
+  },
+  {
+    id: 4,
+    userName: 'Ana Martínez',
+    program: 'Calistenia Master',
+    level: 11,
+    levelName: 'Experto',
+    levelColor: '#dc2626',
+    progress: 20,
+    xp: 8900,
+    streak: 78,
+    status: 'active',
+    lastActive: 'Hoy',
+  },
+  {
+    id: 5,
+    userName: 'Pedro Ruiz',
+    program: 'Calistenia Master',
+    level: 1,
+    levelName: 'Novato',
+    levelColor: '#10b981',
+    progress: 30,
+    xp: 150,
+    streak: 0,
+    status: 'paused',
+    lastActive: 'Hace 5d',
+  },
 ])
 
 const getStatusColor = (status) => {
-  const colors = { active: 'positive', paused: 'warning', abandoned: 'negative', completed: 'purple' }
+  const colors = {
+    active: 'positive',
+    paused: 'warning',
+    abandoned: 'negative',
+    completed: 'purple',
+  }
   return colors[status] || 'grey'
 }
 

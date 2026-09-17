@@ -8,8 +8,14 @@
           <p class="dashboard-subtitle">Bienvenido de vuelta, {{ userName }}</p>
         </div>
         <div class="dashboard-actions">
-          <q-btn color="primary" icon="add" label="Nuevo Entrenamiento" class="action-btn" no-caps
-            @click="$router.push({ name: 'admin-trainings' })" />
+          <q-btn
+            color="primary"
+            icon="add"
+            label="Nuevo Entrenamiento"
+            class="action-btn"
+            no-caps
+            @click="$router.push({ name: 'admin-trainings' })"
+          />
         </div>
       </div>
 
@@ -41,7 +47,14 @@
               <q-icon name="schedule" class="card-icon" size="20px" />
               <h3 class="card-title">Entrenamientos Recientes</h3>
             </div>
-            <q-btn flat dense color="primary" label="Ver todos" no-caps @click="$router.push({ name: 'admin-trainings' })" />
+            <q-btn
+              flat
+              dense
+              color="primary"
+              label="Ver todos"
+              no-caps
+              @click="$router.push({ name: 'admin-trainings' })"
+            />
           </div>
           <div class="card-body">
             <div v-if="loading" class="loading-state">
@@ -50,8 +63,13 @@
             <div v-else-if="recentTrainings.length === 0" class="empty-state">
               <q-icon name="fitness_center" size="48px" color="grey-6" />
               <p>No hay entrenamientos aún</p>
-              <q-btn color="primary" label="Crear primero" no-caps size="sm"
-                @click="$router.push({ name: 'admin-trainings' })" />
+              <q-btn
+                color="primary"
+                label="Crear primero"
+                no-caps
+                size="sm"
+                @click="$router.push({ name: 'admin-trainings' })"
+              />
             </div>
             <div v-else class="trainings-list">
               <div v-for="training in recentTrainings" :key="training.id" class="training-item">
@@ -86,7 +104,14 @@
               <q-icon name="fitness_center" class="card-icon" size="20px" />
               <h3 class="card-title">Ejercicios Recientes</h3>
             </div>
-            <q-btn flat dense color="primary" label="Ver todos" no-caps @click="$router.push({ name: 'admin-exercises' })" />
+            <q-btn
+              flat
+              dense
+              color="primary"
+              label="Ver todos"
+              no-caps
+              @click="$router.push({ name: 'admin-exercises' })"
+            />
           </div>
           <div class="card-body">
             <div v-if="loading" class="loading-state">
@@ -95,13 +120,18 @@
             <div v-else-if="recentExercises.length === 0" class="empty-state">
               <q-icon name="exercise" size="48px" color="grey-6" />
               <p>No hay ejercicios aún</p>
-              <q-btn color="primary" label="Crear primero" no-caps size="sm"
-                @click="$router.push({ name: 'admin-exercises' })" />
+              <q-btn
+                color="primary"
+                label="Crear primero"
+                no-caps
+                size="sm"
+                @click="$router.push({ name: 'admin-exercises' })"
+              />
             </div>
             <div v-else class="exercises-grid">
               <div v-for="exercise in recentExercises" :key="exercise.id" class="exercise-item">
                 <div class="exercise-image">
-                  <img v-if="exercise.imageUrl" :src="exercise.imageUrl" :alt="exercise.name">
+                  <img v-if="exercise.imageUrl" :src="exercise.imageUrl" :alt="exercise.name" />
                   <div v-else class="exercise-placeholder">
                     <q-icon name="fitness_center" color="grey-6" size="24px" />
                   </div>
@@ -111,8 +141,14 @@
                   <div class="exercise-category">{{ exercise.category || 'Sin categoría' }}</div>
                 </div>
                 <div class="exercise-difficulty">
-                  <q-rating :model-value="getDifficultyLevel(exercise.difficulty)" :max="3" color="orange" size="16px"
-                    readonly icon="local_fire_department" />
+                  <q-rating
+                    :model-value="getDifficultyLevel(exercise.difficulty)"
+                    :max="3"
+                    color="orange"
+                    size="16px"
+                    readonly
+                    icon="local_fire_department"
+                  />
                 </div>
               </div>
             </div>
@@ -128,7 +164,14 @@
               <q-icon name="people" class="card-icon" size="20px" />
               <h3 class="card-title">Usuarios Activos</h3>
             </div>
-            <q-btn flat dense color="primary" label="Gestionar" no-caps @click="$router.push({ name: 'admin-users' })" />
+            <q-btn
+              flat
+              dense
+              color="primary"
+              label="Gestionar"
+              no-caps
+              @click="$router.push({ name: 'admin-users' })"
+            />
           </div>
           <div class="card-body">
             <div v-if="loading" class="loading-state">
@@ -136,8 +179,13 @@
             </div>
             <div v-else class="users-preview">
               <div class="users-avatars">
-                <q-avatar v-for="user in usersPreview" :key="user.id" size="40px" class="user-avatar">
-                  <img v-if="user.avatar" :src="user.avatar" :alt="user.nick">
+                <q-avatar
+                  v-for="user in usersPreview"
+                  :key="user.id"
+                  size="40px"
+                  class="user-avatar"
+                >
+                  <img v-if="user.avatar" :src="user.avatar" :alt="user.nick" />
                   <span v-else class="avatar-initials">{{ getInitials(user.nick) }}</span>
                 </q-avatar>
                 <div v-if="totalUsers > 5" class="more-users">+{{ totalUsers - 5 }}</div>
@@ -168,10 +216,46 @@ const userName = ref(authStore.user?.nick || 'Administrador')
 
 const loading = ref(true)
 const stats = ref([
-  { id: 1, label: 'Total Usuarios', value: 0, icon: 'people', iconBg: 'rgba(255, 143, 56, 0.2)', iconColor: '#ff8f38', trend: 12, gradient: 'gradient-orange' },
-  { id: 2, label: 'Ejercicios', value: 0, icon: 'fitness_center', iconBg: 'rgba(56, 178, 172, 0.2)', iconColor: '#38b2ac', trend: 8, gradient: 'gradient-teal' },
-  { id: 3, label: 'Entrenamientos', value: 0, icon: 'schedule', iconBg: 'rgba(147, 112, 219, 0.2)', iconColor: '#9370db', trend: -3, gradient: 'gradient-purple' },
-  { id: 4, label: 'Equipamiento', value: 0, icon: 'sports_gymnastics', iconBg: 'rgba(255, 107, 107, 0.2)', iconColor: '#ff6b6b', trend: 5, gradient: 'gradient-red' },
+  {
+    id: 1,
+    label: 'Total Usuarios',
+    value: 0,
+    icon: 'people',
+    iconBg: 'rgba(255, 143, 56, 0.2)',
+    iconColor: '#ff8f38',
+    trend: 12,
+    gradient: 'gradient-orange',
+  },
+  {
+    id: 2,
+    label: 'Ejercicios',
+    value: 0,
+    icon: 'fitness_center',
+    iconBg: 'rgba(56, 178, 172, 0.2)',
+    iconColor: '#38b2ac',
+    trend: 8,
+    gradient: 'gradient-teal',
+  },
+  {
+    id: 3,
+    label: 'Entrenamientos',
+    value: 0,
+    icon: 'schedule',
+    iconBg: 'rgba(147, 112, 219, 0.2)',
+    iconColor: '#9370db',
+    trend: -3,
+    gradient: 'gradient-purple',
+  },
+  {
+    id: 4,
+    label: 'Equipamiento',
+    value: 0,
+    icon: 'sports_gymnastics',
+    iconBg: 'rgba(255, 107, 107, 0.2)',
+    iconColor: '#ff6b6b',
+    trend: 5,
+    gradient: 'gradient-red',
+  },
 ])
 
 const recentTrainings = ref([])
@@ -208,7 +292,6 @@ const fetchDashboardData = async () => {
 
     // Users preview (first 5)
     usersPreview.value = users.slice(0, 5)
-
   } catch (error) {
     console.error('Error fetching dashboard data:', error)
   } finally {
@@ -225,18 +308,23 @@ const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString('es-ES', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric'
+    year: 'numeric',
   })
 }
 
 const getDifficultyLevel = (difficulty) => {
-  const levels = { 'beginner': 1, 'intermediate': 2, 'advanced': 3 }
+  const levels = { beginner: 1, intermediate: 2, advanced: 3 }
   return levels[difficulty] || 1
 }
 
 const getInitials = (name) => {
   if (!name) return 'U'
-  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+  return name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2)
 }
 
 onMounted(() => {
@@ -330,10 +418,18 @@ onMounted(() => {
   opacity: 0.8;
 }
 
-.gradient-orange::before { background: linear-gradient(90deg, #ff8f38, #ff6b35); }
-.gradient-teal::before { background: linear-gradient(90deg, #38b2ac, #319795); }
-.gradient-purple::before { background: linear-gradient(90deg, #9370db, #7c3aed); }
-.gradient-red::before { background: linear-gradient(90deg, #ff6b6b, #ee5a5a); }
+.gradient-orange::before {
+  background: linear-gradient(90deg, #ff8f38, #ff6b35);
+}
+.gradient-teal::before {
+  background: linear-gradient(90deg, #38b2ac, #319795);
+}
+.gradient-purple::before {
+  background: linear-gradient(90deg, #9370db, #7c3aed);
+}
+.gradient-red::before {
+  background: linear-gradient(90deg, #ff6b6b, #ee5a5a);
+}
 
 .stat-card:hover {
   transform: translateY(-4px);

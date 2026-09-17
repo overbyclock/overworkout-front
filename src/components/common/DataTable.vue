@@ -12,11 +12,11 @@
       <tbody>
         <!-- Loading State -->
         <template v-if="loading">
-        <tr v-for="i in skeletonRows" :key="`skeleton-${i}`">
-          <td :colspan="columns.length + (showActions ? 1 : 0)" class="skeleton-row">
-            <q-skeleton type="text" class="bg-grey-8" />
-          </td>
-        </tr>
+          <tr v-for="i in skeletonRows" :key="`skeleton-${i}`">
+            <td :colspan="columns.length + (showActions ? 1 : 0)" class="skeleton-row">
+              <q-skeleton type="text" class="bg-grey-8" />
+            </td>
+          </tr>
         </template>
 
         <!-- Error State -->
@@ -49,14 +49,7 @@
           </td>
           <td v-if="showActions" class="text-right">
             <slot name="actions" :item="item">
-              <q-btn
-                flat
-                round
-                size="sm"
-                icon="edit"
-                color="primary"
-                @click="$emit('edit', item)"
-              >
+              <q-btn flat round size="sm" icon="edit" color="primary" @click="$emit('edit', item)">
                 <q-tooltip>Editar</q-tooltip>
               </q-btn>
               <q-btn
@@ -180,11 +173,11 @@ const displayedPages = computed(() => {
   const maxVisible = 5
   let start = Math.max(1, props.page - Math.floor(maxVisible / 2))
   let end = Math.min(totalPages.value, start + maxVisible - 1)
-  
+
   if (end - start < maxVisible - 1) {
     start = Math.max(1, end - maxVisible + 1)
   }
-  
+
   for (let i = start; i <= end; i++) {
     pages.push(i)
   }

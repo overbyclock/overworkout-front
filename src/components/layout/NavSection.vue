@@ -4,8 +4,13 @@
       <span class="nav-section-title">{{ title }}</span>
     </div>
     <nav class="nav-menu">
-      <router-link v-for="item in items" :key="item.route" :to="{ name: item.route }" class="nav-link"
-        :class="{ active: activeRoute === item.route }">
+      <router-link
+        v-for="item in items"
+        :key="item.route"
+        :to="{ name: item.route }"
+        class="nav-link"
+        :class="{ active: activeRoute === item.route }"
+      >
         <div class="nav-link-icon">
           <q-icon :name="item.icon" size="22px" />
         </div>
@@ -21,7 +26,7 @@
 defineProps({
   title: { type: String, required: true },
   items: { type: Array, required: true },
-  activeRoute: { type: String, default: '' }
+  activeRoute: { type: String, default: '' },
 })
 </script>
 

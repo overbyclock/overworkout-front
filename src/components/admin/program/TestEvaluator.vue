@@ -3,12 +3,7 @@
     <div class="test-evaluator__header">
       <q-icon name="fitness_center" size="20px" class="q-mr-sm" />
       <span class="test-evaluator__title">Evaluaci�n de Tests</span>
-      <q-badge
-        v-if="cyclesCompleted > 0"
-        color="orange"
-        class="q-ml-sm"
-        outline
-      >
+      <q-badge v-if="cyclesCompleted > 0" color="orange" class="q-ml-sm" outline>
         Ciclo {{ cyclesCompleted + 1 }}
       </q-badge>
     </div>
@@ -70,10 +65,7 @@
         class="test-result-banner"
         :class="result.passed ? 'test-result-banner--pass' : 'test-result-banner--fail'"
       >
-        <q-icon
-          :name="result.passed ? 'check_circle' : 'replay'"
-          size="32px"
-        />
+        <q-icon :name="result.passed ? 'check_circle' : 'replay'" size="32px" />
         <span class="test-result-banner__text">{{ result.message }}</span>
       </div>
 
@@ -134,7 +126,7 @@ const localTests = ref(
     value: 0,
     minimum: t.minimum,
     unit: t.unit || 'reps',
-  }))
+  })),
 )
 
 const notes = ref('')
@@ -164,7 +156,7 @@ async function submitResults() {
       props.levelId,
       results,
       requirements,
-      notes.value
+      notes.value,
     )
 
     result.value = {

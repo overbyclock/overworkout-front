@@ -8,9 +8,7 @@ export const exerciseService = {
   },
 
   async getById(id) {
-    const response = await apiClient.get(
-      API_ENDPOINTS.EXERCISES.SHOW.replace('{id}', id)
-    )
+    const response = await apiClient.get(API_ENDPOINTS.EXERCISES.SHOW.replace('{id}', id))
     return response.data
   },
 
@@ -20,10 +18,7 @@ export const exerciseService = {
   },
 
   async update(id, data) {
-    const response = await apiClient.patch(
-      API_ENDPOINTS.EXERCISES.UPDATE.replace('{id}', id),
-      data
-    )
+    const response = await apiClient.patch(API_ENDPOINTS.EXERCISES.UPDATE.replace('{id}', id), data)
     return response.data
   },
 

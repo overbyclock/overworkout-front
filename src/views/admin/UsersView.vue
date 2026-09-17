@@ -37,11 +37,16 @@
           <template #cell-user="{ item }">
             <div class="user-cell">
               <q-avatar size="40px" class="user-avatar">
-                <img v-if="item.avatar" :src="item.avatar" :alt="item.nick">
-                <span v-else class="avatar-fallback" :style="{
-                  background: getAvatarColor(item.nick + item.id).bg,
-                  color: getAvatarColor(item.nick + item.id).color
-                }">{{ getInitials(item.nick) }}</span>
+                <img v-if="item.avatar" :src="item.avatar" :alt="item.nick" />
+                <span
+                  v-else
+                  class="avatar-fallback"
+                  :style="{
+                    background: getAvatarColor(item.nick + item.id).bg,
+                    color: getAvatarColor(item.nick + item.id).color,
+                  }"
+                  >{{ getInitials(item.nick) }}</span
+                >
               </q-avatar>
               <div class="user-info">
                 <div class="user-name">{{ item.nick }}</div>
@@ -62,7 +67,12 @@
 
           <template #cell-lastLogin="{ value }">
             <div class="last-login-cell">
-              <q-icon name="schedule" size="14px" class="login-icon" :color="getLastLoginColor(value)" />
+              <q-icon
+                name="schedule"
+                size="14px"
+                class="login-icon"
+                :color="getLastLoginColor(value)"
+              />
               <span :class="['login-text', getLastLoginClass(value)]">
                 {{ formatLastLogin(value) }}
               </span>
@@ -87,34 +97,76 @@
       <div class="form-grid">
         <div class="form-group">
           <label>Nickname *</label>
-          <q-input v-model="newUser.nick" outlined dark dense placeholder="Ej: juanito"
-            :error="!newUser.nick && showErrors" error-message="El nickname es obligatorio" />
+          <q-input
+            v-model="newUser.nick"
+            outlined
+            dark
+            dense
+            placeholder="Ej: juanito"
+            :error="!newUser.nick && showErrors"
+            error-message="El nickname es obligatorio"
+          />
         </div>
         <div class="form-group">
           <label>Email *</label>
-          <q-input v-model="newUser.email" outlined dark dense placeholder="email@ejemplo.com" type="email"
-            :error="!newUser.email && showErrors" error-message="El email es obligatorio" />
+          <q-input
+            v-model="newUser.email"
+            outlined
+            dark
+            dense
+            placeholder="email@ejemplo.com"
+            type="email"
+            :error="!newUser.email && showErrors"
+            error-message="El email es obligatorio"
+          />
         </div>
         <div class="form-group">
           <label>Contraseña *</label>
-          <q-input v-model="newUser.password" outlined dark dense placeholder="Mínimo 6 caracteres"
+          <q-input
+            v-model="newUser.password"
+            outlined
+            dark
+            dense
+            placeholder="Mínimo 6 caracteres"
             :type="showNewPassword ? 'text' : 'password'"
-            :error="!newUser.password && showErrors" error-message="La contraseña es obligatoria">
+            :error="!newUser.password && showErrors"
+            error-message="La contraseña es obligatoria"
+          >
             <template #append>
-              <q-icon :name="showNewPassword ? 'visibility_off' : 'visibility'" class="cursor-pointer"
-                @click="showNewPassword = !showNewPassword" />
+              <q-icon
+                :name="showNewPassword ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                @click="showNewPassword = !showNewPassword"
+              />
             </template>
           </q-input>
         </div>
         <div class="form-group full-width">
           <label>Avatar URL (opcional)</label>
-          <q-input v-model="newUser.avatar" outlined dark dense placeholder="https://ejemplo.com/avatar.jpg"
-            hint="Dejar vacío para usar iniciales" />
+          <q-input
+            v-model="newUser.avatar"
+            outlined
+            dark
+            dense
+            placeholder="https://ejemplo.com/avatar.jpg"
+            hint="Dejar vacío para usar iniciales"
+          />
         </div>
         <div class="form-group">
           <label>Rol</label>
-          <q-select v-model="newUser.roles" :options="roleOptions" outlined dark dense multiple emit-value
-            map-options option-value="value" option-label="label" placeholder="Selecciona rol" />
+          <q-select
+            v-model="newUser.roles"
+            :options="roleOptions"
+            outlined
+            dark
+            dense
+            multiple
+            emit-value
+            map-options
+            option-value="value"
+            option-label="label"
+            placeholder="Selecciona rol"
+          />
         </div>
       </div>
     </FormDialog>
@@ -132,29 +184,66 @@
           <label>Avatar</label>
           <div class="avatar-edit-section">
             <q-avatar size="64px" class="edit-avatar">
-              <img v-if="editedUser.avatar" :src="editedUser.avatar" :alt="editedUser.nick"
-                @error="editedUser.avatar = ''">
-              <span v-else :style="getAvatarPreviewStyle()">{{ getInitials(editedUser.nick) }}</span>
+              <img
+                v-if="editedUser.avatar"
+                :src="editedUser.avatar"
+                :alt="editedUser.nick"
+                @error="editedUser.avatar = ''"
+              />
+              <span v-else :style="getAvatarPreviewStyle()">{{
+                getInitials(editedUser.nick)
+              }}</span>
             </q-avatar>
             <div class="avatar-input-wrapper">
-              <q-input v-model="editedUser.avatar" outlined dark dense placeholder="https://ejemplo.com/avatar.jpg"
-                hint="URL de la imagen (dejar vacío para usar iniciales)" class="avatar-input" />
+              <q-input
+                v-model="editedUser.avatar"
+                outlined
+                dark
+                dense
+                placeholder="https://ejemplo.com/avatar.jpg"
+                hint="URL de la imagen (dejar vacío para usar iniciales)"
+                class="avatar-input"
+              />
             </div>
           </div>
         </div>
 
         <div class="form-group">
           <label>Nickname</label>
-          <q-input v-model="editedUser.nick" outlined dark dense placeholder="Nickname del usuario" />
+          <q-input
+            v-model="editedUser.nick"
+            outlined
+            dark
+            dense
+            placeholder="Nickname del usuario"
+          />
         </div>
         <div class="form-group">
           <label>Email</label>
-          <q-input v-model="editedUser.email" outlined dark dense placeholder="email@ejemplo.com" type="email" />
+          <q-input
+            v-model="editedUser.email"
+            outlined
+            dark
+            dense
+            placeholder="email@ejemplo.com"
+            type="email"
+          />
         </div>
         <div class="form-group full-width">
           <label>Roles</label>
-          <q-select v-model="editedUser.roles" :options="roleOptions" outlined dark dense multiple emit-value
-            map-options option-value="value" option-label="label" placeholder="Selecciona roles" />
+          <q-select
+            v-model="editedUser.roles"
+            :options="roleOptions"
+            outlined
+            dark
+            dense
+            multiple
+            emit-value
+            map-options
+            option-value="value"
+            option-label="label"
+            placeholder="Selecciona roles"
+          />
         </div>
 
         <div class="form-group full-width">
@@ -167,11 +256,20 @@
 
         <div v-if="changePassword" class="form-group full-width password-field">
           <label>Nueva contraseña *</label>
-          <q-input v-model="editedUser.password" outlined dark dense placeholder="Mínimo 6 caracteres"
-            :type="showEditPassword ? 'text' : 'password'">
+          <q-input
+            v-model="editedUser.password"
+            outlined
+            dark
+            dense
+            placeholder="Mínimo 6 caracteres"
+            :type="showEditPassword ? 'text' : 'password'"
+          >
             <template #append>
-              <q-icon :name="showEditPassword ? 'visibility_off' : 'visibility'" class="cursor-pointer"
-                @click="showEditPassword = !showEditPassword" />
+              <q-icon
+                :name="showEditPassword ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                @click="showEditPassword = !showEditPassword"
+              />
             </template>
           </q-input>
         </div>
@@ -254,9 +352,8 @@ const stats = computed(() => [
 const filteredUsers = computed(() => {
   if (!searchQuery.value) return usersStore.users
   const query = searchQuery.value.toLowerCase()
-  return usersStore.users.filter(user =>
-    user.nick?.toLowerCase().includes(query) ||
-    user.email?.toLowerCase().includes(query)
+  return usersStore.users.filter(
+    (user) => user.nick?.toLowerCase().includes(query) || user.email?.toLowerCase().includes(query),
   )
 })
 
@@ -269,7 +366,12 @@ const fetchUsers = async () => {
   } catch (err) {
     if (err.response?.status === 401) {
       error.value = 'Sesión expirada'
-      $q.notify({ type: 'negative', message: 'Sesión expirada. Por favor, inicia sesión de nuevo.', position: 'top', timeout: 5000 })
+      $q.notify({
+        type: 'negative',
+        message: 'Sesión expirada. Por favor, inicia sesión de nuevo.',
+        position: 'top',
+        timeout: 5000,
+      })
     } else {
       error.value = 'Error al cargar usuarios'
       $q.notify({ type: 'negative', message: error.value, position: 'top' })
@@ -280,7 +382,6 @@ const fetchUsers = async () => {
 }
 
 // Avatar helpers
-
 
 const getAvatarColor = (str) => {
   if (!str) return { bg: 'linear-gradient(135deg, #ff8f38 0%, #e67e2e 100%)', color: '#fff' }
@@ -303,7 +404,7 @@ const getAvatarColor = (str) => {
   let hash = 0
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i)
-    hash = ((hash << 5) - hash) + char
+    hash = (hash << 5) - hash + char
     hash = hash & hash
   }
 
@@ -323,7 +424,7 @@ const getAvatarPreviewStyle = () => {
     justifyContent: 'center',
     fontWeight: '600',
     fontSize: '1.5rem',
-    borderRadius: '50%'
+    borderRadius: '50%',
   }
 }
 
@@ -398,7 +499,7 @@ const saveNewUser = async () => {
   try {
     await usersStore.createUser({
       ...newUser.value,
-      avatar: newUser.value.avatar || ''
+      avatar: newUser.value.avatar || '',
     })
     showCreateDialog.value = false
   } catch {
@@ -421,7 +522,7 @@ const saveUser = async () => {
       nick: editedUser.value.nick,
       email: editedUser.value.email,
       avatar: editedUser.value.avatar || '',
-      roles: editedUser.value.roles
+      roles: editedUser.value.roles,
     }
 
     if (changePassword.value && editedUser.value.password) {

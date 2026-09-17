@@ -15,8 +15,12 @@
       <div class="header-center">
         <div class="search-wrapper">
           <q-icon name="search" class="search-icon" size="20px" />
-          <input type="text" placeholder="Buscar ejercicios, usuarios, entrenamientos..." class="search-input"
-            @focus="$emit('search-focus')">
+          <input
+            type="text"
+            placeholder="Buscar ejercicios, usuarios, entrenamientos..."
+            class="search-input"
+            @focus="$emit('search-focus')"
+          />
           <div class="search-shortcut">
             <kbd>Ctrl</kbd>
             <kbd>K</kbd>
@@ -27,7 +31,14 @@
       <!-- Right: Actions -->
       <div class="header-right">
         <div class="quick-actions">
-          <q-btn flat round dense icon="add_circle" class="action-btn" @click="$emit('quick-action')">
+          <q-btn
+            flat
+            round
+            dense
+            icon="add_circle"
+            class="action-btn"
+            @click="$emit('quick-action')"
+          >
             <q-tooltip>Nuevo</q-tooltip>
           </q-btn>
           <q-btn flat round dense icon="notifications" class="action-btn">
@@ -36,7 +47,12 @@
           </q-btn>
         </div>
 
-        <UserMenu :user="user" @profile="$emit('profile')" @settings="$emit('settings')" @logout="$emit('logout')" />
+        <UserMenu
+          :user="user"
+          @profile="$emit('profile')"
+          @settings="$emit('settings')"
+          @logout="$emit('logout')"
+        />
       </div>
     </div>
   </q-header>
@@ -47,7 +63,7 @@ import UserMenu from './UserMenu.vue'
 
 defineProps({
   user: { type: Object, default: null },
-  pageTitle: { type: String, default: 'Panel' }
+  pageTitle: { type: String, default: 'Panel' },
 })
 
 defineEmits(['toggle-menu', 'search-focus', 'quick-action', 'profile', 'settings', 'logout'])
@@ -213,7 +229,7 @@ defineEmits(['toggle-menu', 'search-focus', 'quick-action', 'profile', 'settings
   .header-center {
     display: none;
   }
-  
+
   .header-left,
   .header-right {
     min-width: auto;
@@ -224,7 +240,7 @@ defineEmits(['toggle-menu', 'search-focus', 'quick-action', 'profile', 'settings
   .breadcrumb {
     display: none;
   }
-  
+
   .header-container {
     padding: 0 16px;
   }

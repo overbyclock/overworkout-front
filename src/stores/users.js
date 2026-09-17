@@ -12,9 +12,9 @@ export const useUsersStore = defineStore('users', () => {
   // Getters
   const allUsers = computed(() => users.value)
   const totalUsers = computed(() => users.value.length)
-  const activeUsers = computed(() => users.value.filter(u => u.isActive !== false).length)
-  const adminUsers = computed(() => 
-    users.value.filter(u => u.roles?.includes('ROLE_ADMIN')).length
+  const activeUsers = computed(() => users.value.filter((u) => u.isActive !== false).length)
+  const adminUsers = computed(
+    () => users.value.filter((u) => u.roles?.includes('ROLE_ADMIN')).length,
   )
   const isEmpty = computed(() => users.value.length === 0)
   const hasError = computed(() => !!error.value)
@@ -23,12 +23,12 @@ export const useUsersStore = defineStore('users', () => {
   const fetchUsers = async () => {
     loading.value = true
     error.value = null
-    
+
     try {
       const response = await userService.getAll()
-      
+
       users.value = extractItems(response)
-      
+
       return users.value
     } catch (err) {
       error.value = extractErrorMessage(err)
@@ -39,7 +39,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   const getUserById = (id) => {
-    return users.value.find(u => u.id === id)
+    return users.value.find((u) => u.id === id)
   }
 
   const createUser = async (userData) => {
@@ -78,7 +78,7 @@ export const useUsersStore = defineStore('users', () => {
     users,
     loading,
     error,
-    
+
     // Getters
     allUsers,
     totalUsers,
@@ -86,7 +86,7 @@ export const useUsersStore = defineStore('users', () => {
     adminUsers,
     isEmpty,
     hasError,
-    
+
     // Actions
     fetchUsers,
     getUserById,

@@ -48,19 +48,19 @@ export function useSearch(options = {}) {
    */
   const filterItems = (items) => {
     if (!debouncedQuery.value) return items
-    
+
     const searchFields = fields.length > 0 ? fields : null
-    
-    return items.filter(item => {
+
+    return items.filter((item) => {
       if (searchFields) {
         // Buscar solo en campos específicos
-        return searchFields.some(field => {
+        return searchFields.some((field) => {
           const value = getNestedValue(item, field)
           return String(value).toLowerCase().includes(debouncedQuery.value)
         })
       } else {
         // Buscar en todos los campos string
-        return Object.values(item).some(value => {
+        return Object.values(item).some((value) => {
           if (typeof value === 'string') {
             return value.toLowerCase().includes(debouncedQuery.value)
           }
@@ -82,7 +82,7 @@ export function useSearch(options = {}) {
    */
   const highlightMatch = (text, highlightClass = 'highlight') => {
     if (!debouncedQuery.value || !text) return text
-    
+
     const regex = new RegExp(`(${debouncedQuery.value})`, 'gi')
     return String(text).replace(regex, `<span class="${highlightClass}">$1</span>`)
   }
@@ -91,11 +91,11 @@ export function useSearch(options = {}) {
     // Estado
     query,
     debouncedQuery,
-    
+
     // Computed
     isSearching,
     hasQuery,
-    
+
     // Métodos
     clear,
     setQuery,

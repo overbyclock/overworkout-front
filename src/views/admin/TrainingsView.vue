@@ -17,13 +17,28 @@
         <div class="filters-bar">
           <div class="search-box">
             <q-icon name="search" class="search-icon" size="20px" />
-            <input v-model="searchQuery" type="text" placeholder="Buscar entrenamientos..." class="search-input">
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Buscar entrenamientos..."
+              class="search-input"
+            />
           </div>
           <div class="view-toggle">
-            <q-btn flat dense icon="view_list" :color="viewMode === 'list' ? 'primary' : 'grey-6'"
-              @click="viewMode = 'list'" />
-            <q-btn flat dense icon="grid_view" :color="viewMode === 'grid' ? 'primary' : 'grey-6'"
-              @click="viewMode = 'grid'" />
+            <q-btn
+              flat
+              dense
+              icon="view_list"
+              :color="viewMode === 'list' ? 'primary' : 'grey-6'"
+              @click="viewMode = 'list'"
+            />
+            <q-btn
+              flat
+              dense
+              icon="grid_view"
+              :color="viewMode === 'grid' ? 'primary' : 'grey-6'"
+              @click="viewMode = 'grid'"
+            />
           </div>
         </div>
 
@@ -39,16 +54,28 @@
             <q-icon name="schedule" size="64px" color="grey-6" />
             <h3>No hay entrenamientos</h3>
             <p>Crea tu primera rutina de entrenamiento</p>
-            <q-btn color="primary" icon="add" label="Crear Entrenamiento" no-caps @click="openCreateDialog" />
+            <q-btn
+              color="primary"
+              icon="add"
+              label="Crear Entrenamiento"
+              no-caps
+              @click="openCreateDialog"
+            />
           </div>
 
           <div v-for="training in filteredTrainings" v-else :key="training.id" class="training-row">
             <div class="training-color" :style="{ background: training.color || '#ff8f38' }"></div>
             <div class="training-content">
               <div class="training-main">
-                <div class="training-icon-wrapper"
-                  :style="{ background: (training.color || '#ff8f38') + '20' }">
-                  <q-icon name="sports_gymnastics" :style="{ color: training.color || '#ff8f38' }" size="24px" />
+                <div
+                  class="training-icon-wrapper"
+                  :style="{ background: (training.color || '#ff8f38') + '20' }"
+                >
+                  <q-icon
+                    name="sports_gymnastics"
+                    :style="{ color: training.color || '#ff8f38' }"
+                    size="24px"
+                  />
                 </div>
                 <div class="training-info">
                   <h3 class="training-name">{{ training.name }}</h3>
@@ -75,10 +102,24 @@
                 <q-icon :name="training.isPublic ? 'public' : 'lock'" size="14px" />
                 {{ training.isPublic ? 'Público' : 'Privado' }}
               </span>
-              <q-btn flat round icon="edit" color="primary" size="sm" @click="editTraining(training)">
+              <q-btn
+                flat
+                round
+                icon="edit"
+                color="primary"
+                size="sm"
+                @click="editTraining(training)"
+              >
                 <q-tooltip>Editar</q-tooltip>
               </q-btn>
-              <q-btn flat round icon="delete" color="negative" size="sm" @click="confirmDelete(training)">
+              <q-btn
+                flat
+                round
+                icon="delete"
+                color="negative"
+                size="sm"
+                @click="confirmDelete(training)"
+              >
                 <q-tooltip>Eliminar</q-tooltip>
               </q-btn>
             </div>
@@ -97,15 +138,28 @@
             <q-icon name="schedule" size="64px" color="grey-6" />
             <h3>No hay entrenamientos</h3>
             <p>Crea tu primera rutina de entrenamiento</p>
-            <q-btn color="primary" icon="add" label="Crear Entrenamiento" no-caps @click="openCreateDialog" />
+            <q-btn
+              color="primary"
+              icon="add"
+              label="Crear Entrenamiento"
+              no-caps
+              @click="openCreateDialog"
+            />
           </div>
 
           <div v-for="training in filteredTrainings" :key="training.id" class="training-card">
             <div class="card-color-bar" :style="{ background: training.color || '#ff8f38' }"></div>
             <div class="card-content">
               <div class="card-header-row">
-                <div class="card-icon" :style="{ background: (training.color || '#ff8f38') + '20' }">
-                  <q-icon name="sports_gymnastics" :style="{ color: training.color || '#ff8f38' }" size="24px" />
+                <div
+                  class="card-icon"
+                  :style="{ background: (training.color || '#ff8f38') + '20' }"
+                >
+                  <q-icon
+                    name="sports_gymnastics"
+                    :style="{ color: training.color || '#ff8f38' }"
+                    size="24px"
+                  />
                 </div>
                 <span class="card-visibility" :class="training.isPublic ? 'public' : 'private'">
                   {{ training.isPublic ? 'Público' : 'Privado' }}
@@ -114,11 +168,21 @@
               <h3 class="card-title">{{ training.name }}</h3>
               <p class="card-description">{{ truncateText(training.description, 60) }}</p>
               <div class="card-stats">
-                <span><q-icon name="fitness_center" size="14px" /> {{ training.exercises?.length || 0 }}</span>
+                <span
+                  ><q-icon name="fitness_center" size="14px" />
+                  {{ training.exercises?.length || 0 }}</span
+                >
                 <span><q-icon name="timer" size="14px" /> {{ formatDuration(training) }}m</span>
               </div>
               <div class="card-actions">
-                <q-btn flat dense label="Editar" color="primary" no-caps @click="editTraining(training)" />
+                <q-btn
+                  flat
+                  dense
+                  label="Editar"
+                  color="primary"
+                  no-caps
+                  @click="editTraining(training)"
+                />
                 <q-btn flat dense icon="delete" color="negative" @click="confirmDelete(training)" />
               </div>
             </div>
@@ -136,8 +200,14 @@
               <q-btn flat round icon="close" color="grey-6" v-close-popup />
               <h3>{{ isEditing ? 'Editar Entrenamiento' : 'Nuevo Entrenamiento' }}</h3>
             </div>
-            <q-btn color="primary" :label="isEditing ? 'Guardar Cambios' : 'Crear Entrenamiento'" :loading="saving"
-              icon="save" no-caps @click="saveTraining" />
+            <q-btn
+              color="primary"
+              :label="isEditing ? 'Guardar Cambios' : 'Crear Entrenamiento'"
+              :loading="saving"
+              icon="save"
+              no-caps
+              @click="saveTraining"
+            />
           </div>
 
           <div class="dialog-body">
@@ -147,19 +217,39 @@
                 <label class="section-title">Información General</label>
                 <div class="form-group">
                   <label>Nombre *</label>
-                  <q-input v-model="trainingForm.name" outlined dark dense placeholder="Ej: Rutina de Fuerza Superior"
-                    :rules="[val => !!val || 'El nombre es obligatorio']" />
+                  <q-input
+                    v-model="trainingForm.name"
+                    outlined
+                    dark
+                    dense
+                    placeholder="Ej: Rutina de Fuerza Superior"
+                    :rules="[(val) => !!val || 'El nombre es obligatorio']"
+                  />
                 </div>
                 <div class="form-group">
                   <label>Descripción</label>
-                  <q-input v-model="trainingForm.description" outlined dark dense type="textarea" rows="3"
-                    placeholder="Describe el objetivo de este entrenamiento..." />
+                  <q-input
+                    v-model="trainingForm.description"
+                    outlined
+                    dark
+                    dense
+                    type="textarea"
+                    rows="3"
+                    placeholder="Describe el objetivo de este entrenamiento..."
+                  />
                 </div>
                 <div class="form-row">
                   <div class="form-group">
                     <label>Dificultad</label>
-                    <q-select v-model="trainingForm.difficulty" :options="difficultyOptions" outlined dark dense
-                      emit-value map-options />
+                    <q-select
+                      v-model="trainingForm.difficulty"
+                      :options="difficultyOptions"
+                      outlined
+                      dark
+                      dense
+                      emit-value
+                      map-options
+                    />
                   </div>
                   <div class="form-group color-picker-wrapper">
                     <label>Color</label>
@@ -167,29 +257,73 @@
                       <div class="color-preview" :style="{ background: trainingForm.color }">
                         <q-icon name="palette" size="16px" color="white" />
                       </div>
-                      <q-input v-model="trainingForm.color" outlined dark dense style="flex: 1"
-                        placeholder="#ff8f38" />
+                      <q-input
+                        v-model="trainingForm.color"
+                        outlined
+                        dark
+                        dense
+                        style="flex: 1"
+                        placeholder="#ff8f38"
+                      />
                     </div>
-                    <q-color v-model="trainingForm.color" dark default-view="palette" :palette="[
-                      '#ff8f38', '#ff6b6b', '#ff6b9d', '#c44569',
-                      '#38b2ac', '#4299e1', '#667eea', '#764ba2',
-                      '#a371f7', '#9f7aea', '#ed64a6', '#f687b3',
-                      '#3fb950', '#48bb78', '#68d391', '#9ae6b4',
-                      '#ecc94b', '#f6e05e', '#fbd38d', '#faf089',
-                      '#f56565', '#fc8181', '#feb2b2', '#fed7d7',
-                      '#4a5568', '#718096', '#a0aec0', '#cbd5e0'
-                    ]" class="color-picker-dropdown" />
+                    <q-color
+                      v-model="trainingForm.color"
+                      dark
+                      default-view="palette"
+                      :palette="[
+                        '#ff8f38',
+                        '#ff6b6b',
+                        '#ff6b9d',
+                        '#c44569',
+                        '#38b2ac',
+                        '#4299e1',
+                        '#667eea',
+                        '#764ba2',
+                        '#a371f7',
+                        '#9f7aea',
+                        '#ed64a6',
+                        '#f687b3',
+                        '#3fb950',
+                        '#48bb78',
+                        '#68d391',
+                        '#9ae6b4',
+                        '#ecc94b',
+                        '#f6e05e',
+                        '#fbd38d',
+                        '#faf089',
+                        '#f56565',
+                        '#fc8181',
+                        '#feb2b2',
+                        '#fed7d7',
+                        '#4a5568',
+                        '#718096',
+                        '#a0aec0',
+                        '#cbd5e0',
+                      ]"
+                      class="color-picker-dropdown"
+                    />
                   </div>
                 </div>
                 <div class="form-group">
-                  <q-checkbox v-model="trainingForm.isPublic" label="Hacer público este entrenamiento" dark />
+                  <q-checkbox
+                    v-model="trainingForm.isPublic"
+                    label="Hacer público este entrenamiento"
+                    dark
+                  />
                 </div>
               </div>
 
               <div class="form-section">
                 <label class="section-title">Ejercicios</label>
-                <q-btn outline color="primary" icon="add" label="Añadir Ejercicio" no-caps class="add-exercise-btn"
-                  @click="showExerciseSelector = true" />
+                <q-btn
+                  outline
+                  color="primary"
+                  icon="add"
+                  label="Añadir Ejercicio"
+                  no-caps
+                  class="add-exercise-btn"
+                  @click="showExerciseSelector = true"
+                />
 
                 <div class="selected-exercises">
                   <div v-if="!trainingForm.exercises?.length" class="no-exercises">
@@ -197,19 +331,52 @@
                     <p>No hay ejercicios seleccionados</p>
                     <span>Añade ejercicios a esta rutina</span>
                   </div>
-                  <div v-for="(ex, index) in trainingForm.exercises" v-else :key="index" class="exercise-item">
+                  <div
+                    v-for="(ex, index) in trainingForm.exercises"
+                    v-else
+                    :key="index"
+                    class="exercise-item"
+                  >
                     <div class="exercise-number">{{ index + 1 }}</div>
                     <div class="exercise-details">
                       <div class="exercise-name">{{ ex.name }}</div>
                       <div class="exercise-config">
-                        <q-input v-model.number="ex.sets" type="number" outlined dark dense label="Series"
-                          style="width: 80px" />
-                        <q-input v-model="ex.reps" outlined dark dense label="Reps" style="width: 100px" />
-                        <q-input v-model.number="ex.rest" type="number" outlined dark dense label="Descanso (s)"
-                          style="width: 100px" />
+                        <q-input
+                          v-model.number="ex.sets"
+                          type="number"
+                          outlined
+                          dark
+                          dense
+                          label="Series"
+                          style="width: 80px"
+                        />
+                        <q-input
+                          v-model="ex.reps"
+                          outlined
+                          dark
+                          dense
+                          label="Reps"
+                          style="width: 100px"
+                        />
+                        <q-input
+                          v-model.number="ex.rest"
+                          type="number"
+                          outlined
+                          dark
+                          dense
+                          label="Descanso (s)"
+                          style="width: 100px"
+                        />
                       </div>
                     </div>
-                    <q-btn flat round icon="delete" color="negative" size="sm" @click="removeExercise(index)" />
+                    <q-btn
+                      flat
+                      round
+                      icon="delete"
+                      color="negative"
+                      size="sm"
+                      @click="removeExercise(index)"
+                    />
                   </div>
                 </div>
               </div>
@@ -222,16 +389,26 @@
               </div>
               <div class="preview-content">
                 <div class="training-preview-card">
-                  <div class="preview-color-bar" :style="{ background: trainingForm.color || '#ff8f38' }"></div>
+                  <div
+                    class="preview-color-bar"
+                    :style="{ background: trainingForm.color || '#ff8f38' }"
+                  ></div>
                   <div class="preview-body">
                     <h3>{{ trainingForm.name || 'Nombre del Entrenamiento' }}</h3>
                     <p>{{ trainingForm.description || 'Descripción del entrenamiento...' }}</p>
                     <div class="preview-meta">
-                      <span><q-icon name="fitness_center" /> {{ trainingForm.exercises?.length || 0 }} ejercicios</span>
+                      <span
+                        ><q-icon name="fitness_center" />
+                        {{ trainingForm.exercises?.length || 0 }} ejercicios</span
+                      >
                       <span><q-icon name="timer" /> {{ calculatePreviewDuration }} min</span>
                     </div>
                     <div v-if="trainingForm.exercises?.length" class="preview-exercises">
-                      <div v-for="(ex, idx) in trainingForm.exercises" :key="idx" class="preview-exercise-item">
+                      <div
+                        v-for="(ex, idx) in trainingForm.exercises"
+                        :key="idx"
+                        class="preview-exercise-item"
+                      >
                         <span class="ex-index">{{ idx + 1 }}</span>
                         <span class="ex-name">{{ ex.name }}</span>
                         <span class="ex-sets">{{ ex.sets }}x{{ ex.reps }}</span>
@@ -254,15 +431,26 @@
           <q-btn flat round icon="close" color="grey-6" v-close-popup />
         </q-card-section>
         <q-card-section class="selector-search">
-          <q-input v-model="exerciseSearch" outlined dark dense placeholder="Buscar ejercicio..." class="search-field">
+          <q-input
+            v-model="exerciseSearch"
+            outlined
+            dark
+            dense
+            placeholder="Buscar ejercicio..."
+            class="search-field"
+          >
             <template #prepend>
               <q-icon name="search" />
             </template>
           </q-input>
         </q-card-section>
         <q-card-section class="selector-list">
-          <div v-for="exercise in filteredAvailableExercises" :key="exercise.id" class="selector-item"
-            @click="addExercise(exercise)">
+          <div
+            v-for="exercise in filteredAvailableExercises"
+            :key="exercise.id"
+            class="selector-item"
+            @click="addExercise(exercise)"
+          >
             <div class="selector-item-icon">
               <q-icon name="fitness_center" color="primary" />
             </div>
@@ -277,9 +465,16 @@
     </q-dialog>
 
     <!-- Delete Dialog -->
-    <FormDialog v-model="deleteDialog" title="Eliminar Entrenamiento"
-      :subtitle="`¿Estás seguro de que quieres eliminar <strong>${trainingToDelete?.name}</strong>?`" is-delete
-      confirm-label="Eliminar" confirm-color="negative" :loading="deleting" @confirm="deleteTraining" />
+    <FormDialog
+      v-model="deleteDialog"
+      title="Eliminar Entrenamiento"
+      :subtitle="`¿Estás seguro de que quieres eliminar <strong>${trainingToDelete?.name}</strong>?`"
+      is-delete
+      confirm-label="Eliminar"
+      confirm-color="negative"
+      :loading="deleting"
+      @confirm="deleteTraining"
+    />
   </q-page>
 </template>
 
@@ -318,7 +513,7 @@ const trainingForm = ref({
   difficulty: 'intermediate',
   color: '#ff8f38',
   isPublic: false,
-  exercises: []
+  exercises: [],
 })
 
 // Options
@@ -330,40 +525,49 @@ const difficultyOptions = [
 
 // Computed
 const stats = computed(() => [
-  { value: trainingsStore.totalTrainings, label: 'Total Entrenamientos', icon: 'schedule', iconColor: 'accent' },
-  { value: trainingsStore.publicTrainings.length, label: 'Públicos', icon: 'public', iconColor: 'positive' },
+  {
+    value: trainingsStore.totalTrainings,
+    label: 'Total Entrenamientos',
+    icon: 'schedule',
+    iconColor: 'accent',
+  },
+  {
+    value: trainingsStore.publicTrainings.length,
+    label: 'Públicos',
+    icon: 'public',
+    iconColor: 'positive',
+  },
   { value: totalExercises.value, label: 'Ejercicios Asignados', icon: 'fitness_center' },
 ])
 
 const filteredTrainings = computed(() => {
   if (!searchQuery.value) return trainingsStore.trainings
   const query = searchQuery.value.toLowerCase()
-  return trainingsStore.trainings.filter(t =>
-    t.name?.toLowerCase().includes(query) ||
-    t.description?.toLowerCase().includes(query)
+  return trainingsStore.trainings.filter(
+    (t) => t.name?.toLowerCase().includes(query) || t.description?.toLowerCase().includes(query),
   )
 })
 
 const filteredAvailableExercises = computed(() => {
-  const selectedIds = trainingForm.value.exercises?.map(e => e.id) || []
-  let available = exercisesStore.exercises.filter(e => !selectedIds.includes(e.id))
+  const selectedIds = trainingForm.value.exercises?.map((e) => e.id) || []
+  let available = exercisesStore.exercises.filter((e) => !selectedIds.includes(e.id))
 
   if (exerciseSearch.value) {
     const query = exerciseSearch.value.toLowerCase()
-    available = available.filter(e => e.name?.toLowerCase().includes(query))
+    available = available.filter((e) => e.name?.toLowerCase().includes(query))
   }
 
   return available
 })
 
 const totalExercises = computed(() =>
-  trainingsStore.trainings.reduce((sum, t) => sum + (t.exercises?.length || 0), 0)
+  trainingsStore.trainings.reduce((sum, t) => sum + (t.exercises?.length || 0), 0),
 )
 
 const calculatePreviewDuration = computed(() => {
   if (!trainingForm.value.exercises?.length) return 0
   const totalSeconds = trainingForm.value.exercises.reduce((sum, ex) => {
-    return sum + ((ex.sets || 3) * 45) + ((ex.rest || 60) * (ex.sets || 3))
+    return sum + (ex.sets || 3) * 45 + (ex.rest || 60) * (ex.sets || 3)
   }, 0)
   return Math.round(totalSeconds / 60)
 })
@@ -392,7 +596,7 @@ const fetchData = async () => {
 const calculateDuration = (training) => {
   if (!training.exercises?.length) return 0
   const totalSeconds = training.exercises.reduce((sum, ex) => {
-    return sum + ((ex.sets || 3) * 45) + ((ex.rest || 60) * (ex.sets || 3))
+    return sum + (ex.sets || 3) * 45 + (ex.rest || 60) * (ex.sets || 3)
   }, 0)
   return Math.round(totalSeconds / 60)
 }
@@ -404,13 +608,20 @@ const truncateText = (text, length) => {
 
 const openCreateDialog = () => {
   isEditing.value = false
-  trainingForm.value = { name: '', description: '', difficulty: 'intermediate', color: '#ff8f38', isPublic: false, exercises: [] }
+  trainingForm.value = {
+    name: '',
+    description: '',
+    difficulty: 'intermediate',
+    color: '#ff8f38',
+    isPublic: false,
+    exercises: [],
+  }
   trainingDialog.value = true
 }
 
 const editTraining = (training) => {
   isEditing.value = true
-  trainingForm.value = { ...training, exercises: training.exercises?.map(e => ({ ...e })) || [] }
+  trainingForm.value = { ...training, exercises: training.exercises?.map((e) => ({ ...e })) || [] }
   trainingDialog.value = true
 }
 
@@ -420,7 +631,7 @@ const addExercise = (exercise) => {
     name: exercise.name,
     sets: 3,
     reps: '10-12',
-    rest: 60
+    rest: 60,
   })
   showExerciseSelector.value = false
 }
