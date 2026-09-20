@@ -91,7 +91,9 @@ const timeCapLabel = computed(() => {
   return minutes > 0 ? `${minutes} min` : `${seconds} s`
 })
 
-const exercises = computed(() => props.benchmark?.exercises ?? [])
+const exercises = computed(() =>
+  [...(props.benchmark?.exercises ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
+)
 
 const exerciseDetail = (ex) => {
   const parts = []

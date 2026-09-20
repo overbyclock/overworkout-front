@@ -76,6 +76,25 @@ describe('BenchmarkDetailModal', () => {
     expect(wrapper.text()).not.toContain('Escalado')
   })
 
+  it('ordena los ejercicios por position aunque lleguen desordenados', () => {
+    const wrapper = mountModal({
+      benchmark: {
+        id: 'b3',
+        name: 'Desordenado',
+        type: 'benchmark',
+        format: 'for_time',
+        exercises: [
+          { position: 2, exercise: { name: 'Segundo' }, reps: 10 },
+          { position: 1, exercise: { name: 'Primero' }, reps: 5 },
+          { position: 3, exercise: { name: 'Tercero' }, reps: 15 },
+        ],
+      },
+    })
+
+    const names = wrapper.findAll('.benchmark-detail__exercise-name').map((el) => el.text())
+    expect(names).toEqual(['Primero', 'Segundo', 'Tercero'])
+  })
+
   it('emite start con el benchmark y cierra la modal al pulsar Comenzar', async () => {
     const wrapper = mountModal()
 
