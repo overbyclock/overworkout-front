@@ -115,6 +115,21 @@ describe('ExploreView', () => {
               </article>
             `,
           },
+          'q-input': {
+            props: ['modelValue', 'placeholder'],
+            emits: ['update:modelValue'],
+            template:
+              '<input class="q-input-stub" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+          },
+          BenchmarkDetailModal: {
+            props: ['modelValue', 'benchmark'],
+            emits: ['update:modelValue', 'start'],
+            template: `
+              <div v-if="modelValue" class="benchmark-modal-stub" :data-benchmark="benchmark?.name">
+                <button class="benchmark-modal-stub__start" @click="$emit('start', benchmark)">Comenzar</button>
+              </div>
+            `,
+          },
         },
       },
     })
@@ -344,26 +359,112 @@ describe('ExploreView', () => {
     expect(wrapper.find('[data-title="Girl WODs"]').exists()).toBe(true)
   })
 
-  it('muestra una notificación al pulsar un benchmark', async () => {
+  it('pasa el subtipo real a la tarjeta de benchmark', async () => {
     const { wrapper } = mountView({
       benchmarks: {
-        benchmarks: [
-          {
-            id: 'b1',
-            name: 'Fran',
-            type: 'girl',
-            format: 'for_time',
-            rounds: 1,
-          },
-        ],
+        benchmarks: [{ id: 'b2', name: 'Murph', type: 'hero', format: 'for_time' }],
       },
     })
 
     await clickTab(wrapper, 'benchmarks')
 
+    expect(wrapper.find('.poster-card-stub[data-title="Murph"]').attributes('data-type')).toBe(
+      'hero',
+    )
+  })
+
+  it('muestra la barra de filtros solo en la pestaña Benchmarks', async () => {
+    const { wrapper } = mountView()
+
+    expect(wrapper.find('[data-testid="benchmark-filters"]').exists()).toBe(false)
+
+    await clickTab(wrapper, 'benchmarks')
+
+    expect(wrapper.find('[data-testid="benchmark-filters"]').exists()).toBe(true)
+  })
+
+  it('muestra la cuadrícula de resultados cuando hay filtros activos y oculta los carruseles', async () => {
+    const { wrapper, benchmarksStore } = mountView({
+      benchmarks: {
+        benchmarks: [
+          { id: 'b1', name: 'Fran', type: 'girl', format: 'for_time' },
+          { id: 'b2', name: 'Murph', type: 'hero', format: 'for_time' },
+        ],
+      },
+    })
+
+    await clickTab(wrapper, 'benchmarks')
+    expect(wrapper.find('[data-testid="benchmark-results"]').exists()).toBe(false)
+
+    benchmarksStore.searchQuery = 'fran'
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[data-testid="benchmark-results"]').exists()).toBe(true)
+    expect(wrapper.find('[data-title="Girl WODs"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('1 resultados')
+  })
+
+  it('muestra el estado sin resultados cuando el filtro no coincide', async () => {
+    const { wrapper, benchmarksStore } = mountView({
+      benchmarks: {
+        benchmarks: [{ id: 'b1', name: 'Fran', type: 'girl', format: 'for_time' }],
+      },
+    })
+
+    await clickTab(wrapper, 'benchmarks')
+    benchmarksStore.searchQuery = 'zzzz'
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[data-testid="benchmark-empty-results"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Sin resultados para estos filtros')
+  })
+
+  it('limpia los filtros al pulsar Limpiar filtros', async () => {
+    const { wrapper, benchmarksStore } = mountView({
+      benchmarks: {
+        benchmarks: [{ id: 'b1', name: 'Fran', type: 'girl', format: 'for_time' }],
+      },
+    })
+
+    await clickTab(wrapper, 'benchmarks')
+    benchmarksStore.searchQuery = 'fran'
+    await wrapper.vm.$nextTick()
+
+    await wrapper.find('[data-testid="benchmark-clear-filters"]').trigger('click')
+
+    expect(benchmarksStore.clearFilters).toHaveBeenCalled()
+  })
+
+  it('abre la modal de detalle al pulsar un benchmark', async () => {
+    const { wrapper } = mountView({
+      benchmarks: {
+        benchmarks: [{ id: 'b1', name: 'Fran', type: 'girl', format: 'for_time' }],
+      },
+    })
+
+    await clickTab(wrapper, 'benchmarks')
+    expect(wrapper.find('.benchmark-modal-stub').exists()).toBe(false)
+
     await wrapper
       .find('.poster-card-stub[data-title="Fran"] .poster-card-stub__action')
       .trigger('click')
+
+    expect(wrapper.find('.benchmark-modal-stub').exists()).toBe(true)
+    expect(wrapper.find('.benchmark-modal-stub').attributes('data-benchmark')).toBe('Fran')
+  })
+
+  it('muestra una notificación de fase 2 al pulsar Comenzar en la modal', async () => {
+    const { wrapper } = mountView({
+      benchmarks: {
+        benchmarks: [{ id: 'b1', name: 'Fran', type: 'girl', format: 'for_time' }],
+      },
+    })
+
+    await clickTab(wrapper, 'benchmarks')
+    await wrapper
+      .find('.poster-card-stub[data-title="Fran"] .poster-card-stub__action')
+      .trigger('click')
+    await wrapper.find('.benchmark-modal-stub__start').trigger('click')
 
     expect(mockNotify).toHaveBeenCalled()
   })

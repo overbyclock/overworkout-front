@@ -86,29 +86,137 @@
         </section>
 
         <section v-if="activeSection === SECTIONS.BENCHMARKS" class="explore-section">
-          <HorizontalCarousel
-            v-for="[type, items] in orderedBenchmarkTypes"
-            :key="type"
-            :title="getBenchmarkTypeLabel(type)"
-            :items="items"
-            loop
+          <div class="explore-filters" data-testid="benchmark-filters">
+            <q-input
+              v-model="benchmarksStore.searchQuery"
+              dense
+              outlined
+              dark
+              debounce="300"
+              placeholder="Buscar benchmark..."
+              class="explore-filters__search"
+              data-testid="benchmark-search"
+            >
+              <template #prepend>
+                <q-icon name="search" />
+              </template>
+            </q-input>
+
+            <div class="explore-filters__group" data-testid="benchmark-type-filters">
+              <button
+                v-for="option in typeFilterOptions"
+                :key="option.value"
+                type="button"
+                class="explore-filters__chip"
+                :class="{
+                  'explore-filters__chip--active': benchmarksStore.typeFilter === option.value,
+                }"
+                @click="benchmarksStore.typeFilter = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+
+            <div class="explore-filters__group" data-testid="benchmark-format-filters">
+              <button
+                v-for="option in formatFilterOptions"
+                :key="option.value"
+                type="button"
+                class="explore-filters__chip"
+                :class="{
+                  'explore-filters__chip--active': benchmarksStore.formatFilter === option.value,
+                }"
+                @click="benchmarksStore.formatFilter = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+
+            <div class="explore-filters__group" data-testid="benchmark-duration-filters">
+              <button
+                v-for="option in durationFilterOptions"
+                :key="option.value"
+                type="button"
+                class="explore-filters__chip"
+                :class="{
+                  'explore-filters__chip--active': benchmarksStore.durationFilter === option.value,
+                }"
+                @click="benchmarksStore.durationFilter = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-if="benchmarksStore.hasActiveFilters"
+            class="explore-results"
+            data-testid="benchmark-results"
           >
-            <template #item="{ item }">
+            <div class="explore-results__header">
+              <p class="explore-results__count">
+                {{ benchmarksStore.filteredBenchmarks.length }} resultados
+              </p>
+              <button
+                type="button"
+                class="explore-results__clear"
+                data-testid="benchmark-clear-filters"
+                @click="benchmarksStore.clearFilters()"
+              >
+                Limpiar filtros
+              </button>
+            </div>
+
+            <div v-if="benchmarksStore.filteredBenchmarks.length" class="explore-results__grid">
               <PosterCard
+                v-for="item in benchmarksStore.filteredBenchmarks"
+                :key="item.id"
                 :item="item"
-                type="benchmark"
+                :type="item.type || 'benchmark'"
                 :level="getBenchmarkFormatLabel(item.format)"
                 :duration="item.rounds ? `${item.rounds} rounds` : ''"
-                :extra="item.timeCapSeconds ? `${formatDuration(item.timeCapSeconds)}` : ''"
+                :extra="item.timeCapSeconds ? formatDuration(item.timeCapSeconds) : ''"
                 @click="handleBenchmarkClick(item)"
               />
-            </template>
-          </HorizontalCarousel>
+            </div>
 
-          <div v-if="benchmarksStore.isEmpty" class="explore-state">
-            <q-icon name="timer" size="48px" color="muted" aria-hidden="true" />
-            <p class="mobile-body-sm">No hay benchmarks disponibles</p>
+            <div v-else class="explore-state" data-testid="benchmark-empty-results">
+              <q-icon name="search_off" size="48px" color="muted" aria-hidden="true" />
+              <p class="mobile-body-sm">Sin resultados para estos filtros</p>
+            </div>
           </div>
+
+          <template v-else>
+            <HorizontalCarousel
+              v-for="[type, items] in orderedBenchmarkTypes"
+              :key="type"
+              :title="getBenchmarkTypeLabel(type)"
+              :items="items"
+              loop
+            >
+              <template #item="{ item }">
+                <PosterCard
+                  :item="item"
+                  :type="item.type || 'benchmark'"
+                  :level="getBenchmarkFormatLabel(item.format)"
+                  :duration="item.rounds ? `${item.rounds} rounds` : ''"
+                  :extra="item.timeCapSeconds ? `${formatDuration(item.timeCapSeconds)}` : ''"
+                  @click="handleBenchmarkClick(item)"
+                />
+              </template>
+            </HorizontalCarousel>
+
+            <div v-if="benchmarksStore.isEmpty" class="explore-state">
+              <q-icon name="timer" size="48px" color="muted" aria-hidden="true" />
+              <p class="mobile-body-sm">No hay benchmarks disponibles</p>
+            </div>
+          </template>
+
+          <BenchmarkDetailModal
+            v-model="showBenchmarkModal"
+            :benchmark="selectedBenchmark"
+            @start="handleBenchmarkStart"
+          />
         </section>
       </template>
     </div>
@@ -121,6 +229,7 @@ import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import HorizontalCarousel from '@/components/mobile/HorizontalCarousel.vue'
 import PosterCard from '@/components/mobile/PosterCard.vue'
+import BenchmarkDetailModal from '@/components/mobile/BenchmarkDetailModal.vue'
 import { useProgramsStore } from '@/stores/programs'
 import { useBenchmarksStore } from '@/stores/benchmarks'
 import { useFavoritesStore } from '@/stores/favorites'
@@ -128,6 +237,13 @@ import { useAuthStore } from '@/stores/auth'
 import { DISCIPLINE_LABELS, getDisciplineLabel } from '@/constants/disciplines'
 import { getLevelLabel } from '@/constants/levels'
 import { EXPLORE_ROUTES } from '@/constants/explore'
+import {
+  BENCHMARK_TYPE_LABELS,
+  BENCHMARK_FORMAT_LABELS,
+  BENCHMARK_DURATION_BUCKET_LABELS,
+  getBenchmarkTypeLabel,
+  getBenchmarkFormatLabel,
+} from '@/constants/benchmarks'
 
 const router = useRouter()
 const $q = useQuasar()
@@ -145,21 +261,27 @@ const SECTIONS = {
 const activeSection = ref(SECTIONS.PROGRAMS)
 const loading = ref(false)
 
-const BENCHMARK_TYPE_LABELS = {
-  hero: 'Hero WODs',
-  girl: 'Girl WODs',
-  benchmark: 'Benchmarks',
-}
+const selectedBenchmark = ref(null)
+const showBenchmarkModal = ref(false)
 
-const BENCHMARK_FORMAT_LABELS = {
-  for_time: 'For time',
-  amrap: 'AMRAP',
-  emom: 'EMOM',
-  tabata: 'Tabata',
-  chipper: 'Chipper',
-  ladder: 'Ladder',
-  interval_stations: 'Interval',
-}
+const typeFilterOptions = [
+  { label: 'Todos', value: 'all' },
+  { label: 'Hero', value: 'hero' },
+  { label: 'Girl', value: 'girl' },
+  { label: 'Benchmark', value: 'benchmark' },
+]
+
+const formatFilterOptions = [
+  { label: 'Todos los formatos', value: 'all' },
+  ...Object.entries(BENCHMARK_FORMAT_LABELS).map(([value, label]) => ({ value, label })),
+]
+
+const durationFilterOptions = [
+  { label: 'Cualquier duración', value: 'all' },
+  { label: BENCHMARK_DURATION_BUCKET_LABELS.short, value: 'short' },
+  { label: BENCHMARK_DURATION_BUCKET_LABELS.medium, value: 'medium' },
+  { label: BENCHMARK_DURATION_BUCKET_LABELS.long, value: 'long' },
+]
 
 const showOnboardingBanner = computed(() => {
   const user = authStore.user
@@ -199,17 +321,6 @@ const errorMessage = computed(
   () => programsStore.error || benchmarksStore.error || 'Error al cargar el contenido',
 )
 
-const getBenchmarkTypeLabel = (type) => {
-  return (
-    BENCHMARK_TYPE_LABELS[type] ||
-    (type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Benchmarks')
-  )
-}
-
-const getBenchmarkFormatLabel = (format) => {
-  return BENCHMARK_FORMAT_LABELS[format] || format || ''
-}
-
 const formatDuration = (seconds) => {
   const minutes = Math.floor(seconds / 60)
   return minutes > 0 ? `${minutes} min` : `${seconds} s`
@@ -242,9 +353,14 @@ const handleProgramClick = (program) => {
   })
 }
 
-const handleBenchmarkClick = () => {
+const handleBenchmarkClick = (benchmark) => {
+  selectedBenchmark.value = benchmark
+  showBenchmarkModal.value = true
+}
+
+const handleBenchmarkStart = (benchmark) => {
   $q.notify({
-    message: 'La vista detallada de benchmarks estará disponible pronto',
+    message: `La ejecución de "${benchmark?.name}" estará disponible en la próxima fase`,
     color: 'info',
   })
 }
@@ -352,5 +468,67 @@ onMounted(loadData)
   padding: var(--space-12) var(--space-4);
   color: var(--text-secondary);
   text-align: center;
+}
+
+.explore-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.explore-filters__group {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+
+.explore-filters__chip {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+
+.explore-filters__chip--active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--surface-primary, #000);
+}
+
+.explore-results__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.explore-results__count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+}
+
+.explore-results__clear {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+.explore-results__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-4);
 }
 </style>
