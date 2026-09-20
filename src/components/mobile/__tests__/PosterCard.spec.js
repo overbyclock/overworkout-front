@@ -177,4 +177,24 @@ describe('PosterCard', () => {
       'Abrir elemento',
     )
   })
+
+  it('renders hero badge correctly', () => {
+    const wrapper = mountPosterCard({
+      item: { id: 4, name: 'Murph' },
+      type: 'hero',
+    })
+
+    expect(wrapper.text()).toContain('Hero')
+    expect(wrapper.find('.poster-card__badge--hero').exists()).toBe(true)
+  })
+
+  it('renders girl badge correctly', () => {
+    const wrapper = mountPosterCard({
+      item: { id: 5, name: 'Fran' },
+      type: 'girl',
+    })
+
+    expect(wrapper.text()).toContain('Girl')
+    expect(wrapper.find('.poster-card__badge--girl').exists()).toBe(true)
+  })
 })

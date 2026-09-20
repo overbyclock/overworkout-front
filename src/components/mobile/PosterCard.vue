@@ -63,7 +63,7 @@ const props = defineProps({
   type: {
     type: String,
     required: true,
-    validator: (value) => ['program', 'training', 'benchmark'].includes(value),
+    validator: (value) => ['program', 'training', 'benchmark', 'hero', 'girl'].includes(value),
   },
   level: {
     type: String,
@@ -102,6 +102,8 @@ const typeLabel = computed(() => {
     program: 'Programa',
     training: 'Entreno',
     benchmark: 'Benchmark',
+    hero: 'Hero',
+    girl: 'Girl',
   }
   return labels[props.type] || 'Entreno'
 })
@@ -223,8 +225,18 @@ const metaLine = computed(() => {
 }
 
 .poster-card__badge--benchmark {
-  background-color: var(--color-accent);
+  background-color: var(--color-primary);
   color: var(--surface-primary, #000);
+}
+
+.poster-card__badge--hero {
+  background-color: #9c27b0;
+  color: #fff;
+}
+
+.poster-card__badge--girl {
+  background-color: #e91e63;
+  color: #fff;
 }
 
 .poster-card__favorite {
