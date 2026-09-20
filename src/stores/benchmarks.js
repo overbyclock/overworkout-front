@@ -2,11 +2,17 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { benchmarkService } from '@/services'
 import { extractItems, extractErrorMessage } from '@/utils/api-helpers'
+import { getBenchmarkDurationBucket } from '@/constants/benchmarks'
 
 export const useBenchmarksStore = defineStore('benchmarks', () => {
   const benchmarks = ref([])
   const loading = ref(false)
   const error = ref(null)
+
+  const searchQuery = ref('')
+  const typeFilter = ref('all')
+  const formatFilter = ref('all')
+  const durationFilter = ref('all')
 
   const allBenchmarks = computed(() => benchmarks.value)
   const totalBenchmarks = computed(() => benchmarks.value.length)
@@ -41,22 +47,69 @@ export const useBenchmarksStore = defineStore('benchmarks', () => {
     }
   }
 
+  const filteredBenchmarks = computed(() => {
+    let result = benchmarks.value
+
+    const query = searchQuery.value.trim().toLowerCase()
+    if (query) {
+      result = result.filter((b) => b.name?.toLowerCase().includes(query))
+    }
+
+    if (typeFilter.value !== 'all') {
+      result = result.filter((b) => (b.type || 'benchmark') === typeFilter.value)
+    }
+
+    if (formatFilter.value !== 'all') {
+      result = result.filter((b) => b.format === formatFilter.value)
+    }
+
+    if (durationFilter.value !== 'all') {
+      result = result.filter((b) => getBenchmarkDurationBucket(b) === durationFilter.value)
+    }
+
+    return result
+  })
+
+  const hasActiveFilters = computed(() => {
+    return (
+      searchQuery.value.trim().length > 0 ||
+      typeFilter.value !== 'all' ||
+      formatFilter.value !== 'all' ||
+      durationFilter.value !== 'all'
+    )
+  })
+
+  const clearFilters = () => {
+    searchQuery.value = ''
+    typeFilter.value = 'all'
+    formatFilter.value = 'all'
+    durationFilter.value = 'all'
+  }
+
   const reset = () => {
     benchmarks.value = []
     loading.value = false
     error.value = null
+    clearFilters()
   }
 
   return {
     benchmarks,
     loading,
     error,
+    searchQuery,
+    typeFilter,
+    formatFilter,
+    durationFilter,
     allBenchmarks,
     totalBenchmarks,
     isEmpty,
     hasError,
     benchmarksByType,
+    filteredBenchmarks,
+    hasActiveFilters,
     fetchBenchmarks,
+    clearFilters,
     reset,
   }
 })

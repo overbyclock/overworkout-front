@@ -36,3 +36,16 @@ export {
   getDisciplineIcon,
   getDisciplineGradient,
 } from './disciplines'
+
+// Benchmarks
+export {
+  BENCHMARK_TYPES,
+  BENCHMARK_TYPE_LABELS,
+  BENCHMARK_TYPE_BADGE_LABELS,
+  BENCHMARK_FORMAT_LABELS,
+  BENCHMARK_DURATION_BUCKETS,
+  BENCHMARK_DURATION_BUCKET_LABELS,
+  getBenchmarkTypeLabel,
+  getBenchmarkFormatLabel,
+  getBenchmarkDurationBucket,
+} from './benchmarks'
