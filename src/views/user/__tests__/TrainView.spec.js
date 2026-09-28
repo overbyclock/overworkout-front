@@ -17,10 +17,11 @@ vi.mock('vue-router', () => ({
 }))
 
 let dialogBehavior = 'ok'
+let dialogPayload
 const dialogMock = vi.fn(() => {
   const api = {
     onOk(cb) {
-      if (dialogBehavior === 'ok') cb()
+      if (dialogBehavior === 'ok') cb(dialogPayload)
       return api
     },
     onCancel(cb) {
@@ -49,6 +50,7 @@ vi.mock('@/services/trainingSession', () => ({
   trainingSessionService: {
     stepAction: vi.fn(),
     back: vi.fn(),
+    abandon: vi.fn(),
   },
 }))
 
@@ -114,6 +116,7 @@ describe('TrainView', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     dialogBehavior = 'ok'
+    dialogPayload = undefined
     window.history.replaceState({}, '')
     usePlayerSettings().setAutoPlay(true)
   })
@@ -377,5 +380,105 @@ describe('TrainView', () => {
 
     expect(wrapper.find('[data-testid="exercise-name"]').exists()).toBe(false)
     expect(exerciseService.getById).not.toHaveBeenCalled()
+  })
+
+  it('el cronómetro muestra el tiempo real desde el startedAt del log', async () => {
+    const response = startResponse([exerciseStep()])
+    response.log.startedAt = new Date(Date.now() - 90000).toISOString()
+    trainingService.start.mockResolvedValue(response)
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('.train-view__timer').text()).toBe('01:30')
+  })
+
+  it('la ✕ abre el diálogo de salida sin tocar la sesión por sí solo', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+    dialogMock.mockClear()
+    dialogBehavior = 'pending'
+
+    await wrapper.find('[data-testid="btn-close-view"]').trigger('click')
+    await flushPromises()
+
+    expect(dialogMock).toHaveBeenCalledTimes(1)
+    expect(dialogMock).toHaveBeenCalledWith(
+      expect.objectContaining({ component: expect.anything() }),
+    )
+    expect(trainingService.complete).not.toHaveBeenCalled()
+    expect(trainingSessionService.abandon).not.toHaveBeenCalled()
+    expect(pushMock).not.toHaveBeenCalled()
+    expect(backMock).not.toHaveBeenCalled()
+  })
+
+  it('elegir Finalizar en el diálogo de salida cierra la sesión y muestra el resumen', async () => {
+    dialogPayload = 'finish'
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep(), restStep()]))
+    trainingService.complete.mockResolvedValue({
+      message: 'Sesión completada correctamente',
+      log: { id: 99, xpEarned: 50 },
+      stepsCompleted: 1,
+      stepsSkipped: 1,
+    })
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="btn-close-view"]').trigger('click')
+    await flushPromises()
+
+    expect(trainingService.complete).toHaveBeenCalledWith(42, {
+      durationSeconds: expect.any(Number),
+    })
+    expect(wrapper.find('[data-testid="player-summary"]').exists()).toBe(true)
+  })
+
+  it('elegir Abandonar descarta la sesión y vuelve al home', async () => {
+    dialogPayload = 'abandon'
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep()]))
+    trainingSessionService.abandon.mockResolvedValue({
+      message: 'Sesión abandonada correctamente',
+      logId: 99,
+      status: 'abandoned',
+    })
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="btn-close-view"]').trigger('click')
+    await flushPromises()
+
+    expect(trainingSessionService.abandon).toHaveBeenCalledWith(99)
+    expect(trainingService.complete).not.toHaveBeenCalled()
+    expect(pushMock).toHaveBeenCalledWith({ name: 'user-home' })
+  })
+
+  it('elegir Salir y continuar luego sale sin tocar la sesión', async () => {
+    dialogPayload = 'leave'
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('[data-testid="btn-close-view"]').trigger('click')
+    await flushPromises()
+
+    expect(trainingService.complete).not.toHaveBeenCalled()
+    expect(trainingSessionService.abandon).not.toHaveBeenCalled()
+    expect(pushMock).toHaveBeenCalledWith({ name: 'user-home' })
+  })
+
+  it('cancelar el diálogo de salida mantiene la sesión activa en el player', async () => {
+    trainingService.start.mockResolvedValue(startResponse([exerciseStep()]))
+    const wrapper = mountView()
+    await flushPromises()
+    dialogBehavior = 'cancel'
+
+    await wrapper.find('[data-testid="btn-close-view"]').trigger('click')
+    await flushPromises()
+
+    expect(trainingService.complete).not.toHaveBeenCalled()
+    expect(trainingSessionService.abandon).not.toHaveBeenCalled()
+    expect(pushMock).not.toHaveBeenCalled()
+    expect(backMock).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="player-exercise-step"]').exists()).toBe(true)
   })
 })

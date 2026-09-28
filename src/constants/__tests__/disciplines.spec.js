@@ -72,6 +72,14 @@ describe('Disciplines Constants', () => {
       expect(getDisciplineIcon('crossfit')).toBe('fitness_center')
     })
 
+    it('returns icon for legacy discipline keys', () => {
+      expect(getDisciplineIcon('calisthenia')).toBe('self_improvement')
+      expect(getDisciplineIcon('hiit')).toBe('fitness_center')
+      expect(getDisciplineIcon('strength')).toBe('sports_martial_arts')
+      expect(getDisciplineIcon('skills')).toBe('sports_gymnastics')
+      expect(getDisciplineIcon('general')).toBe('sports')
+    })
+
     it('returns default icon for unknown discipline', () => {
       expect(getDisciplineIcon('unknown')).toBe('sports')
     })

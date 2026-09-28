@@ -121,6 +121,29 @@ describe('ExploreView', () => {
             template:
               '<input class="q-input-stub" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
           },
+          'q-select': {
+            props: ['modelValue', 'options', 'label'],
+            emits: ['update:modelValue'],
+            computed: {
+              normalizedOptions() {
+                return (this.options || []).map((opt) =>
+                  typeof opt === 'object' ? opt : { label: opt, value: opt },
+                )
+              },
+            },
+            template: `
+              <div class="q-select-stub" :data-label="label" :data-value="modelValue">
+                <button
+                  v-for="opt in normalizedOptions"
+                  :key="opt.value"
+                  type="button"
+                  class="q-select-stub__option"
+                  :data-value="opt.value"
+                  @click="$emit('update:modelValue', opt.value)"
+                >{{ opt.label }}</button>
+              </div>
+            `,
+          },
           BenchmarkDetailModal: {
             props: ['modelValue', 'benchmark'],
             emits: ['update:modelValue', 'start'],
@@ -433,6 +456,78 @@ describe('ExploreView', () => {
     await wrapper.find('[data-testid="benchmark-clear-filters"]').trigger('click')
 
     expect(benchmarksStore.clearFilters).toHaveBeenCalled()
+  })
+
+  describe('filtros con selects', () => {
+    const mountBenchmarksTab = async () => {
+      const result = mountView({
+        benchmarks: {
+          benchmarks: [
+            { id: 'b1', name: 'Fran', type: 'girl', format: 'for_time', timeCapSeconds: 600 },
+            { id: 'b2', name: 'Murph', type: 'hero', format: 'for_time', timeCapSeconds: 3600 },
+          ],
+        },
+      })
+      await clickTab(result.wrapper, 'benchmarks')
+      return result
+    }
+
+    it('muestra los tres selects de filtro', async () => {
+      const { wrapper } = await mountBenchmarksTab()
+
+      expect(wrapper.find('[data-testid="benchmark-type-filter"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="benchmark-format-filter"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="benchmark-duration-filter"]').exists()).toBe(true)
+    })
+
+    it('actualiza el filtro de tipo al seleccionar una opción', async () => {
+      const { wrapper, benchmarksStore } = await mountBenchmarksTab()
+
+      await wrapper
+        .find('[data-testid="benchmark-type-filter"] [data-value="hero"]')
+        .trigger('click')
+
+      expect(benchmarksStore.typeFilter).toBe('hero')
+    })
+
+    it('actualiza el filtro de formato al seleccionar una opción', async () => {
+      const { wrapper, benchmarksStore } = await mountBenchmarksTab()
+
+      await wrapper
+        .find('[data-testid="benchmark-format-filter"] [data-value="amrap"]')
+        .trigger('click')
+
+      expect(benchmarksStore.formatFilter).toBe('amrap')
+    })
+
+    it('actualiza el filtro de duración al seleccionar una opción', async () => {
+      const { wrapper, benchmarksStore } = await mountBenchmarksTab()
+
+      await wrapper
+        .find('[data-testid="benchmark-duration-filter"] [data-value="short"]')
+        .trigger('click')
+
+      expect(benchmarksStore.durationFilter).toBe('short')
+    })
+
+    it('marca el select como activo cuando el filtro no está en Todos', async () => {
+      const { wrapper, benchmarksStore } = await mountBenchmarksTab()
+
+      benchmarksStore.typeFilter = 'hero'
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.find('[data-testid="benchmark-type-filter"]').classes()).toContain(
+        'explore-filters__select--active',
+      )
+    })
+
+    it('no marca el select como activo cuando está en Todos', async () => {
+      const { wrapper } = await mountBenchmarksTab()
+
+      expect(wrapper.find('[data-testid="benchmark-type-filter"]').classes()).not.toContain(
+        'explore-filters__select--active',
+      )
+    })
   })
 
   it('abre la modal de detalle al pulsar un benchmark', async () => {

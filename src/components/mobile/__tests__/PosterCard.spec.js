@@ -197,4 +197,97 @@ describe('PosterCard', () => {
     expect(wrapper.text()).toContain('Girl')
     expect(wrapper.find('.poster-card__badge--girl').exists()).toBe(true)
   })
+
+  describe('identidad visual por tipo', () => {
+    it('usa el gradiente de disciplina para programas', () => {
+      const wrapper = mountPosterCard({
+        item: baseProgram,
+        type: 'program',
+      })
+
+      const card = wrapper.find('[data-testid="poster-card"]')
+      expect(card.attributes('style')).toContain('#ff8f38')
+    })
+
+    it('usa el gradiente de disciplina para entrenamientos', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 6, name: 'HIIT 20 min', discipline: 'hiit' },
+        type: 'training',
+      })
+
+      const card = wrapper.find('[data-testid="poster-card"]')
+      expect(card.attributes('style')).toContain('#38b2ac')
+    })
+
+    it('usa gradiente propio para benchmarks genéricos aunque tengan disciplina', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 7, name: 'Fran', discipline: 'crossfit' },
+        type: 'benchmark',
+      })
+
+      const card = wrapper.find('[data-testid="poster-card"]')
+      expect(card.attributes('style')).toContain('#b35900')
+      expect(card.attributes('style')).not.toContain('#38b2ac')
+    })
+
+    it('usa gradiente propio para hero', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 8, name: 'Murph' },
+        type: 'hero',
+      })
+
+      const card = wrapper.find('[data-testid="poster-card"]')
+      expect(card.attributes('style')).toContain('#7b1fa2')
+    })
+
+    it('usa gradiente propio para girl', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 9, name: 'Helen' },
+        type: 'girl',
+      })
+
+      const card = wrapper.find('[data-testid="poster-card"]')
+      expect(card.attributes('style')).toContain('#c2185b')
+    })
+
+    it('usa el icono de disciplina para programas', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 13, name: 'Calistenia Básica', discipline: 'calisthenics' },
+        type: 'program',
+      })
+
+      const icon = wrapper.find('.poster-card__icon')
+      expect(icon.attributes('data-name')).toBe('self_improvement')
+    })
+
+    it('usa icono propio para benchmarks genéricos', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 10, name: 'Fran', discipline: 'crossfit' },
+        type: 'benchmark',
+      })
+
+      const icon = wrapper.find('.poster-card__icon')
+      expect(icon.attributes('data-name')).toBe('timer')
+    })
+
+    it('usa icono propio para hero', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 11, name: 'Murph' },
+        type: 'hero',
+      })
+
+      const icon = wrapper.find('.poster-card__icon')
+      expect(icon.attributes('data-name')).toBe('star')
+    })
+
+    it('usa icono propio para girl', () => {
+      const wrapper = mountPosterCard({
+        item: { id: 12, name: 'Helen' },
+        type: 'girl',
+      })
+
+      const icon = wrapper.find('.poster-card__icon')
+      expect(icon.attributes('data-name')).toBe('favorite')
+    })
+  })
 })

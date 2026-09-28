@@ -33,9 +33,16 @@
         >
           <li v-for="b in session.training.blocks" :key="b.blockNumber">
             <b
-              >Bloque {{ b.blockNumber }}<template v-if="b.name"> — {{ b.name }}</template></b
+              >Bloque {{ b.blockNumber }}<template v-if="b.name"> — {{ b.name }}</template>
+              <span v-if="b.laps" class="session-intro__laps">×{{ b.laps }} vueltas</span></b
             >
             <p v-if="b.description">{{ b.description }}</p>
+            <ul v-if="b.exercises?.length" class="session-intro__exercises">
+              <li v-for="(exercise, i) in b.exercises" :key="i">
+                {{ exercise.name
+                }}<template v-if="doseText(exercise)"> — {{ doseText(exercise) }}</template>
+              </li>
+            </ul>
           </li>
         </ul>
 
@@ -54,21 +61,32 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { trainingService } from '@/services/trainings'
 import { extractErrorMessage } from '@/utils/api-helpers'
 
 const router = useRouter()
+const route = useRoute()
 
 const session = ref(null)
 const loading = ref(true)
 const loadError = ref(null)
 
+const trainingId = computed(() => route.params.sessionId ?? null)
+
 const durationText = computed(() => {
   const t = session.value?.training
   if (!t?.estimatedDurationMin || !t?.estimatedDurationMax) return null
-  return `Duración estimada: ${t.estimatedDurationMin}-${t.estimatedDurationMax} min`
+  // La API devuelve la duración en segundos
+  return `Duración estimada: ${Math.round(t.estimatedDurationMin / 60)}-${Math.round(t.estimatedDurationMax / 60)} min`
 })
+
+// Dosis de un ejercicio: "3×10" (series × reps) o "40 s" (tiempo)
+const doseText = (exercise) => {
+  if (exercise.reps != null) return `${exercise.sets}×${exercise.reps}`
+  if (exercise.durationSeconds != null) return `${exercise.durationSeconds} s`
+  return null
+}
 
 const goToPlayer = () =>
   router.push({ name: 'user-train', params: { sessionId: session.value.training.id } })
@@ -79,7 +97,11 @@ const load = async () => {
   loading.value = true
   loadError.value = null
   try {
-    const data = await trainingService.getNext()
+    // Con id en la ruta (sesión elegida desde el nivel) se pide la vista previa;
+    // sin id (continuar desde el inicio) se pide la siguiente sesión pendiente
+    const data = trainingId.value
+      ? await trainingService.preview(trainingId.value)
+      : await trainingService.getNext()
     session.value = data.session ?? null
   } catch (err) {
     session.value = null
@@ -150,6 +172,36 @@ onMounted(load)
   font-size: var(--font-base);
   font-weight: var(--font-semibold);
   color: var(--text-primary);
+}
+
+.session-intro__laps {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 143, 56, 0.12);
+  color: var(--color-primary);
+  font-size: var(--font-xs);
+  font-weight: var(--font-medium);
+  vertical-align: middle;
+}
+
+.session-intro__exercises {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.session-intro__exercises li {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
 }
 
 .session-intro__blocks p {

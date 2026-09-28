@@ -56,6 +56,12 @@ export const trainingService = {
     return response.data
   },
 
+  async preview(trainingId) {
+    const url = API_ENDPOINTS.TRAININGS.PREVIEW.replace('{trainingId}', String(trainingId))
+    const response = await apiClient.get(url)
+    return response.data
+  },
+
   handleError(error) {
     if (error.response) {
       const message = error.response.data?.message || 'Error en el servidor'

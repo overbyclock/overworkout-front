@@ -72,6 +72,14 @@ body {
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
+/* ===== FORZAR TEMA OSCURO EN DIÁLOGOS BÁSICOS DE QUASAR ===== */
+/* La tarjeta de $q.dialog (title/message) es blanca por defecto y no fija color
+   de texto, así que hereda el blanco del body y queda ilegible. */
+.q-dialog-plugin {
+  background-color: var(--surface-secondary) !important;
+  color: var(--text-primary) !important;
+}
+
 /* Estilos específicos para el menú de usuario */
 .user-dropdown {
   background: transparent !important;

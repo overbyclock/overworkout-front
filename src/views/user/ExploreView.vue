@@ -102,49 +102,52 @@
               </template>
             </q-input>
 
-            <div class="explore-filters__group" data-testid="benchmark-type-filters">
-              <button
-                v-for="option in typeFilterOptions"
-                :key="option.value"
-                type="button"
-                class="explore-filters__chip"
+            <div class="explore-filters__selects">
+              <q-select
+                v-model="benchmarksStore.typeFilter"
+                :options="typeFilterOptions"
+                label="Tipo"
+                dense
+                outlined
+                dark
+                emit-value
+                map-options
+                class="explore-filters__select"
                 :class="{
-                  'explore-filters__chip--active': benchmarksStore.typeFilter === option.value,
+                  'explore-filters__select--active': benchmarksStore.typeFilter !== 'all',
                 }"
-                @click="benchmarksStore.typeFilter = option.value"
-              >
-                {{ option.label }}
-              </button>
-            </div>
-
-            <div class="explore-filters__group" data-testid="benchmark-format-filters">
-              <button
-                v-for="option in formatFilterOptions"
-                :key="option.value"
-                type="button"
-                class="explore-filters__chip"
+                data-testid="benchmark-type-filter"
+              />
+              <q-select
+                v-model="benchmarksStore.formatFilter"
+                :options="formatFilterOptions"
+                label="Formato"
+                dense
+                outlined
+                dark
+                emit-value
+                map-options
+                class="explore-filters__select"
                 :class="{
-                  'explore-filters__chip--active': benchmarksStore.formatFilter === option.value,
+                  'explore-filters__select--active': benchmarksStore.formatFilter !== 'all',
                 }"
-                @click="benchmarksStore.formatFilter = option.value"
-              >
-                {{ option.label }}
-              </button>
-            </div>
-
-            <div class="explore-filters__group" data-testid="benchmark-duration-filters">
-              <button
-                v-for="option in durationFilterOptions"
-                :key="option.value"
-                type="button"
-                class="explore-filters__chip"
+                data-testid="benchmark-format-filter"
+              />
+              <q-select
+                v-model="benchmarksStore.durationFilter"
+                :options="durationFilterOptions"
+                label="Duración"
+                dense
+                outlined
+                dark
+                emit-value
+                map-options
+                class="explore-filters__select"
                 :class="{
-                  'explore-filters__chip--active': benchmarksStore.durationFilter === option.value,
+                  'explore-filters__select--active': benchmarksStore.durationFilter !== 'all',
                 }"
-                @click="benchmarksStore.durationFilter = option.value"
-              >
-                {{ option.label }}
-              </button>
+                data-testid="benchmark-duration-filter"
+              />
             </div>
           </div>
 
@@ -272,12 +275,12 @@ const typeFilterOptions = [
 ]
 
 const formatFilterOptions = [
-  { label: 'Todos los formatos', value: 'all' },
+  { label: 'Todos', value: 'all' },
   ...Object.entries(BENCHMARK_FORMAT_LABELS).map(([value, label]) => ({ value, label })),
 ]
 
 const durationFilterOptions = [
-  { label: 'Cualquier duración', value: 'all' },
+  { label: 'Todos', value: 'all' },
   { label: BENCHMARK_DURATION_BUCKET_LABELS.short, value: 'short' },
   { label: BENCHMARK_DURATION_BUCKET_LABELS.medium, value: 'medium' },
   { label: BENCHMARK_DURATION_BUCKET_LABELS.long, value: 'long' },
@@ -477,31 +480,34 @@ onMounted(loadData)
   margin-bottom: var(--space-4);
 }
 
-.explore-filters__group {
+/* Buscador en forma de píldora sobre fondo oscuro */
+.explore-filters__search :deep(.q-field__control) {
+  border-radius: var(--radius-full, 999px);
+}
+
+.explore-filters__search :deep(.q-field__control:before) {
+  background-color: var(--surface-secondary, #212529);
+  border-color: transparent;
+}
+
+.explore-filters__selects {
   display: flex;
   gap: var(--space-2);
-  overflow-x: auto;
-  padding-bottom: var(--space-1);
 }
 
-.explore-filters__chip {
-  flex-shrink: 0;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--text-muted);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--font-sm);
-  cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease-out),
-    color 0.2s var(--ease-out);
+.explore-filters__select {
+  flex: 1;
+  min-width: 0;
 }
 
-.explore-filters__chip--active {
-  background-color: var(--color-primary);
+/* Select cuyo filtro está activo (no en "Todos") */
+.explore-filters__select--active :deep(.q-field__control:before) {
   border-color: var(--color-primary);
-  color: var(--surface-primary, #000);
+}
+
+.explore-filters__select--active :deep(.q-field__native),
+.explore-filters__select--active :deep(.q-field__label) {
+  color: var(--color-primary);
 }
 
 .explore-results__header {

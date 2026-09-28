@@ -1,18 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import PlayerExerciseStep from '../PlayerExerciseStep.vue'
 import { usePlayerSettings } from '@/composables/usePlayerSettings'
-
-vi.mock('@/services/exercises', () => ({
-  exerciseService: {
-    getById: vi.fn().mockResolvedValue({
-      id: 10,
-      name: 'Wall Push Up',
-      movementStandards: 'Cuerpo en línea recta de cabeza a talones',
-      commonFaults: ['Dejar caer las caderas', 'No bajar el pecho'],
-    }),
-  },
-}))
 
 const repStep = () => ({
   id: 1,
@@ -249,7 +238,7 @@ describe('PlayerExerciseStep (tiempo, modo manual)', () => {
   })
 })
 
-describe('PlayerExerciseStep (v4: bloque, notas, media y guía)', () => {
+describe('PlayerExerciseStep (v4: bloque y guía)', () => {
   it('muestra el chip con el nombre del bloque', () => {
     const wrapper = mountStep({ step: repStep() })
     expect(wrapper.get('[data-testid="block-chip"]').text()).toContain('Fuerza — Empuje')
@@ -262,24 +251,32 @@ describe('PlayerExerciseStep (v4: bloque, notas, media y guía)', () => {
     )
   })
 
-  it('muestra las notas del ejercicio', () => {
+  it('no muestra las notas del paso aunque el payload las tenga', () => {
     const wrapper = mountStep({ step: repStep() })
-    expect(wrapper.get('[data-testid="exercise-notes"]').text()).toContain('Rango 8-10 reps')
+    expect(wrapper.find('[data-testid="exercise-notes"]').exists()).toBe(false)
   })
 
-  it('muestra el resumen de la ficha (estándar + primer error común)', async () => {
+  it('no muestra el resumen inline de la ficha', () => {
     const wrapper = mountStep({ step: repStep() })
-    await flushPromises()
-    const items = wrapper.get('[data-testid="guide-highlights"]').findAll('li')
-    expect(items[0].text()).toContain('línea recta')
-    expect(items[1].text()).toContain('Dejar caer las caderas')
+    expect(wrapper.find('[data-testid="guide-highlights"]').exists()).toBe(false)
   })
 
-  it('muestra la media del ejercicio si existe', () => {
+  it('muestra el hint para abrir la técnica cuando hay exerciseId', () => {
     const wrapper = mountStep({ step: repStep() })
-    expect(wrapper.get('[data-testid="exercise-media"]').attributes('src')).toBe(
-      'https://img.test/x.jpg',
-    )
+    expect(wrapper.get('[data-testid="guide-hint"]').text()).toContain('técnica')
+  })
+
+  it('oculta el hint cuando no hay exerciseId', () => {
+    const step = repStep()
+    delete step.payload.exerciseId
+    const wrapper = mountStep({ step })
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
+  })
+
+  it('no renderiza imagen aunque el payload tenga media', () => {
+    const wrapper = mountStep({ step: repStep() })
+    expect(wrapper.find('[data-testid="exercise-media"]').exists()).toBe(false)
+    expect(wrapper.find('img').exists()).toBe(false)
   })
 
   it('no rompe con payload v3 (sin blockType ni notes)', () => {

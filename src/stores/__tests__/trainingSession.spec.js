@@ -15,6 +15,7 @@ vi.mock('@/services/trainingSession', () => ({
   trainingSessionService: {
     stepAction: vi.fn(),
     back: vi.fn(),
+    abandon: vi.fn(),
   },
 }))
 
@@ -155,6 +156,27 @@ describe('TrainingSession Store', () => {
     expect(store.startedAt).not.toBeNull()
   })
 
+  it('start usa el startedAt del log cuando viene en la respuesta', async () => {
+    const response = startResponse()
+    response.log.startedAt = '2026-06-23T10:00:00+00:00'
+    trainingService.start.mockResolvedValue(response)
+    const store = useTrainingSessionStore()
+
+    await store.start(42)
+
+    expect(store.startedAt).toBe(new Date('2026-06-23T10:00:00+00:00').getTime())
+  })
+
+  it('start cae a Date.now si el log no trae startedAt', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    const store = useTrainingSessionStore()
+    const before = Date.now()
+
+    await store.start(42)
+
+    expect(store.startedAt).toBeGreaterThanOrEqual(before)
+  })
+
   it('start ante error pasa a status error y relanza', async () => {
     trainingService.start.mockRejectedValue(new Error('Network error'))
     const store = useTrainingSessionStore()
@@ -256,6 +278,44 @@ describe('TrainingSession Store', () => {
       stepsSkipped: 1,
       xpEarned: 50,
     })
+  })
+
+  it('abandon marca la sesión como abandonada y resetea el estado', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    trainingSessionService.abandon.mockResolvedValue({
+      message: 'Sesión abandonada correctamente',
+      logId: 99,
+      status: 'abandoned',
+    })
+    const store = useTrainingSessionStore()
+    await store.start(42)
+
+    await store.abandon()
+
+    expect(trainingSessionService.abandon).toHaveBeenCalledWith(99)
+    expect(store.logId).toBeNull()
+    expect(store.steps).toEqual([])
+    expect(store.status).toBe('idle')
+    expect(store.startedAt).toBeNull()
+  })
+
+  it('abandon sin sesión activa no llama al servicio', async () => {
+    const store = useTrainingSessionStore()
+
+    await store.abandon()
+
+    expect(trainingSessionService.abandon).not.toHaveBeenCalled()
+  })
+
+  it('abandon ante error relanza y mantiene el estado', async () => {
+    trainingService.start.mockResolvedValue(startResponse())
+    trainingSessionService.abandon.mockRejectedValue(new Error('Network error'))
+    const store = useTrainingSessionStore()
+    await store.start(42)
+
+    await expect(store.abandon()).rejects.toThrow('Network error')
+    expect(store.logId).toBe(99)
+    expect(store.status).toBe('active')
   })
 
   it('getters: currentStep, nextStep, progress y noPendingSteps', async () => {

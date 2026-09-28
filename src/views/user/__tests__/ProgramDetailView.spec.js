@@ -106,16 +106,15 @@ describe('ProgramDetailView', () => {
     expect(wrapper.text()).toContain('Calistenia Master')
   })
 
-  it('al pulsar una sesión navega al player sin iniciar la sesión', async () => {
+  it('al pulsar una sesión navega a la intro sin iniciar la sesión', async () => {
     const wrapper = await mountView()
 
     await wrapper.find('.session-button').trigger('click')
     await flushPromises()
 
     expect(mockPush).toHaveBeenCalledWith({
-      name: 'user-train',
+      name: 'user-train-intro-session',
       params: { sessionId: 100 },
-      state: { sessionName: 'Sesión A' },
     })
     expect(trainingService.start).not.toHaveBeenCalled()
     expect(mockNotify).not.toHaveBeenCalled()

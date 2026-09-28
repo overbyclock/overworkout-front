@@ -64,6 +64,16 @@ export default [
         },
       },
       {
+        path: 'train/intro/:sessionId',
+        name: 'user-train-intro-session',
+        component: () => import('@/views/user/SessionIntroView.vue'),
+        meta: {
+          title: 'Entrenar',
+          requiresAuth: true,
+          requiresRole: USER_ROLES.USER,
+        },
+      },
+      {
         path: 'train/:sessionId',
         name: 'user-train',
         component: () => import('@/views/user/TrainView.vue'),

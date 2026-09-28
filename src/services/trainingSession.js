@@ -14,4 +14,9 @@ export const trainingSessionService = {
     const response = await apiClient.post(API_ENDPOINTS.SESSION.BACK.replace('{logId}', logId))
     return response.data
   },
+
+  async abandon(logId) {
+    const response = await apiClient.post(API_ENDPOINTS.SESSION.ABANDON.replace('{logId}', logId))
+    return response.data
+  },
 }

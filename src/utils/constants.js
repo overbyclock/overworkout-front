@@ -36,6 +36,7 @@ export const API_ENDPOINTS = {
     DELETE: '/trainings/{id}',
     START: '/user/trainings/{trainingId}/start',
     COMPLETE: '/user/trainings/{trainingId}/complete',
+    PREVIEW: '/user/trainings/{trainingId}/preview',
     NEXT: '/user/trainings/next',
   },
 
@@ -43,6 +44,7 @@ export const API_ENDPOINTS = {
   SESSION: {
     STEP: '/user/sessions/{logId}/steps/{stepId}',
     BACK: '/user/sessions/{logId}/back',
+    ABANDON: '/user/sessions/{logId}/abandon',
   },
 
   // Equipamiento

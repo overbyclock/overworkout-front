@@ -103,7 +103,10 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
       trainingName.value = data.log?.training?.name ?? ''
       steps.value = data.steps ?? []
       currentPosition.value = data.currentPosition ?? 0
-      startedAt.value = Date.now()
+      // El inicio real de la sesión lo fija el log del backend: sobrevive a recargas
+      const logStartedAt = data.log?.startedAt ? new Date(data.log.startedAt).getTime() : null
+      startedAt.value =
+        logStartedAt != null && !Number.isNaN(logStartedAt) ? logStartedAt : Date.now()
       status.value = 'active'
     } catch (err) {
       error.value = extractErrorMessage(err)
@@ -178,6 +181,23 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
     }
   }
 
+  const abandon = async () => {
+    if (!logId.value || busy.value) return
+
+    busy.value = true
+    error.value = null
+
+    try {
+      await trainingSessionService.abandon(logId.value)
+      reset()
+    } catch (err) {
+      error.value = extractErrorMessage(err)
+      throw err
+    } finally {
+      busy.value = false
+    }
+  }
+
   const reset = () => {
     logId.value = null
     trainingId.value = null
@@ -221,6 +241,7 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
     skipCurrentStep,
     goBack,
     finish,
+    abandon,
     reset,
   }
 })

@@ -3,33 +3,58 @@ import { mount, flushPromises } from '@vue/test-utils'
 import SessionIntroView from '../SessionIntroView.vue'
 import { trainingService } from '@/services/trainings'
 
+const { mockRoute } = vi.hoisted(() => ({ mockRoute: { params: {} } }))
+
 const pushMock = vi.fn()
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
+  useRoute: () => mockRoute,
 }))
 
 vi.mock('@/services/trainings', () => ({
   trainingService: {
     getNext: vi.fn(),
+    preview: vi.fn(),
   },
 }))
 
-const v4Session = (overrides = {}) => ({
-  type: 'next',
-  training: {
-    id: 42,
-    name: 'Nivel 1 · Sesión 1',
-    skillFocus: 'Dominadas',
-    estimatedDurationMin: 25,
-    estimatedDurationMax: 35,
-    blocks: [
-      { blockNumber: 1, blockType: 'preparacion', name: 'Preparación', description: 'Movilidad' },
-      { blockNumber: 2, blockType: 'principal', name: 'Principal', description: null },
-    ],
-  },
-  ...overrides,
-})
+const v4Session = (overrides = {}) => {
+  const { training: trainingOverrides = {}, ...rest } = overrides
+
+  return {
+    type: 'next',
+    training: {
+      id: 42,
+      name: 'Nivel 1 · Sesión 1',
+      skillFocus: 'Dominadas',
+      estimatedDurationMin: 1500,
+      estimatedDurationMax: 2100,
+      blocks: [
+        {
+          blockNumber: 1,
+          blockType: 'preparacion',
+          name: 'Preparación',
+          description: 'Movilidad',
+          exercises: [{ name: 'Rotación de muñecas', sets: 1, reps: 10, durationSeconds: null }],
+        },
+        {
+          blockNumber: 2,
+          blockType: 'principal',
+          name: 'Principal',
+          description: null,
+          laps: 2,
+          exercises: [
+            { name: 'Flexiones inclinadas', sets: 3, reps: 10, durationSeconds: null },
+            { name: 'Plancha', sets: 3, reps: null, durationSeconds: 40 },
+          ],
+        },
+      ],
+      ...trainingOverrides,
+    },
+    ...rest,
+  }
+}
 
 const mountView = () =>
   mount(SessionIntroView, {
@@ -43,6 +68,21 @@ const mountView = () =>
 describe('SessionIntroView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockRoute.params = {}
+  })
+
+  it('carga la vista previa cuando se entra con el id de un entrenamiento', async () => {
+    mockRoute.params = { sessionId: '42' }
+    trainingService.preview.mockResolvedValue({ message: 'ok', session: v4Session() })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(trainingService.preview).toHaveBeenCalledWith('42')
+    expect(trainingService.getNext).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="skill-focus"]').text()).toContain('Dominadas')
+
+    await wrapper.find('[data-testid="btn-start"]').trigger('click')
+    expect(pushMock).toHaveBeenCalledWith({ name: 'user-train', params: { sessionId: 42 } })
   })
 
   it('muestra skillFocus, duración y bloques con una sesión v4', async () => {
@@ -55,6 +95,28 @@ describe('SessionIntroView', () => {
     expect(wrapper.find('[data-testid="block-list"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Bloque 1 — Preparación')
     expect(wrapper.find('[data-testid="btn-start"]').text()).toBe('Empezar')
+  })
+
+  it('convierte la duración de segundos a minutos (API devuelve segundos)', async () => {
+    trainingService.getNext.mockResolvedValue({
+      message: 'ok',
+      session: v4Session({ training: { estimatedDurationMin: 2394, estimatedDurationMax: 2770 } }),
+    })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="duration"]').text()).toContain('40-46 min')
+  })
+
+  it('muestra los ejercicios de cada bloque con su dosis', async () => {
+    trainingService.getNext.mockResolvedValue({ message: 'ok', session: v4Session() })
+    const wrapper = mountView()
+    await flushPromises()
+
+    const secondBlock = wrapper.findAll('[data-testid="block-list"] > li')[1]
+    expect(secondBlock.text()).toContain('Flexiones inclinadas — 3×10')
+    expect(secondBlock.text()).toContain('Plancha — 40 s')
+    expect(secondBlock.text()).toContain('×2 vueltas')
   })
 
   it('navega al player con el id del training al pulsar el botón', async () => {

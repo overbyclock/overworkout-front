@@ -2,13 +2,13 @@
   <div class="mobile-view mobile-view--no-nav">
     <div class="train-view">
       <header class="train-view__header">
-        <button class="train-view__close" data-testid="btn-close-view" @click="goBack">
-          <q-icon name="close" size="28px" />
-        </button>
-        <div class="train-view__title">
-          <h1>{{ store.trainingName || 'Sesión de entrenamiento' }}</h1>
+        <div class="train-view__header-row">
+          <button class="train-view__close" data-testid="btn-close-view" @click="handleExit">
+            <q-icon name="close" size="28px" />
+          </button>
+          <div class="train-view__timer">{{ formattedElapsed }}</div>
         </div>
-        <div class="train-view__timer">{{ formattedElapsed }}</div>
+        <h1 class="train-view__title">{{ store.trainingName || 'Sesión de entrenamiento' }}</h1>
       </header>
 
       <div v-if="store.status === 'active'" class="train-view__progress">
@@ -121,6 +121,12 @@
         />
       </main>
 
+      <PlayerSessionOverview
+        v-if="store.status === 'active'"
+        :steps="store.steps"
+        :current-position="store.currentPosition"
+      />
+
       <ExerciseGuideSheet
         v-model="guideOpen"
         :exercise="selectedExercise"
@@ -143,8 +149,10 @@ import { usePlayerSettings } from '@/composables/usePlayerSettings'
 import PlayerExerciseStep from '@/components/mobile/player/PlayerExerciseStep.vue'
 import PlayerRestStep from '@/components/mobile/player/PlayerRestStep.vue'
 import PlayerSummary from '@/components/mobile/player/PlayerSummary.vue'
+import PlayerSessionOverview from '@/components/mobile/player/PlayerSessionOverview.vue'
 import ExerciseGuideSheet from '@/components/common/ExerciseGuideSheet.vue'
 import ConfirmStartDialog from '@/components/mobile/ConfirmStartDialog.vue'
+import ExitSessionDialog from '@/components/mobile/ExitSessionDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -182,9 +190,16 @@ const goBackOrHome = () => {
   }
 }
 
-// Cronómetro decorativo de la corrida actual del player
+// Cronómetro de la sesión: se deriva del startedAt real del log, así que
+// sobrevive a recargas y a la pestaña en segundo plano
 const elapsed = ref(0)
 let elapsedTimer = null
+
+const syncElapsed = () => {
+  elapsed.value = store.startedAt
+    ? Math.max(0, Math.floor((Date.now() - store.startedAt) / 1000))
+    : 0
+}
 
 const formattedElapsed = computed(
   () =>
@@ -227,8 +242,9 @@ const init = async () => {
     await maybeFinish()
     await wakeLock.request()
     wakeLock.startWatching()
+    syncElapsed()
     if (!elapsedTimer) {
-      elapsedTimer = setInterval(() => elapsed.value++, 1000)
+      elapsedTimer = setInterval(syncElapsed, 1000)
     }
   } catch {
     notifyError(store.error || 'No se pudo iniciar la sesión')
@@ -291,6 +307,44 @@ const closeSummary = async () => {
 
 const goBack = () => router.back()
 
+const confirmExit = () =>
+  new Promise((resolve) => {
+    $q.dialog({
+      component: ExitSessionDialog,
+      componentProps: { elapsedSeconds: elapsed.value },
+    })
+      .onOk((choice) => resolve(choice))
+      .onCancel(() => resolve(null))
+      .onDismiss(() => resolve(null))
+  })
+
+const handleExit = async () => {
+  if (store.status !== 'active') {
+    goBack()
+    return
+  }
+
+  const choice = await confirmExit()
+
+  if (choice === 'finish') {
+    try {
+      await store.finish()
+    } catch {
+      notifyError(store.error || 'No se pudo completar la sesión')
+    }
+  } else if (choice === 'abandon') {
+    try {
+      await store.abandon()
+      goBackOrHome()
+    } catch {
+      notifyError(store.error || 'No se pudo abandonar la sesión')
+    }
+  } else if (choice === 'leave') {
+    goBackOrHome()
+  }
+  // null (Seguir entrenando / cerrar el diálogo): no hacer nada
+}
+
 onMounted(init)
 
 onUnmounted(() => {
@@ -315,29 +369,46 @@ onUnmounted(() => {
 
 .train-view__header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
-  padding-top: calc(var(--space-4) + var(--safe-top));
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-5) var(--space-3);
+  padding-top: calc(var(--space-2) + var(--safe-top));
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.train-view__header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .train-view__close {
+  flex: none;
   background: transparent;
   border: none;
   color: var(--text-secondary);
   padding: var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
   cursor: pointer;
 }
 
-.train-view__title h1 {
-  font-size: var(--font-base);
+.train-view__title {
+  /* Una sola línea: la letra se encoge con el ancho y, como último
+     recurso, trunca con "…" (al tener una fila entera, cabe mucho más) */
+  font-size: clamp(var(--font-sm), 4.2vw, var(--font-base));
   font-weight: var(--font-semibold);
   color: var(--text-primary);
+  line-height: var(--leading-tight);
+  text-align: center;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: font-size 0.2s var(--ease-out);
 }
 
 .train-view__timer {
+  flex: none;
   font-size: var(--font-lg);
   font-weight: var(--font-bold);
   color: var(--color-primary);

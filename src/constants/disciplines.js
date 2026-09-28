@@ -42,6 +42,12 @@ export const DISCIPLINE_ICONS = {
   [DISCIPLINES.SWIMMING]: 'pool',
   [DISCIPLINES.CYCLING]: 'pedal_bike',
   [DISCIPLINES.OTHER]: 'sports',
+  // Claves legacy: mantener aliases en paralelo a DISCIPLINE_GRADIENTS
+  calisthenia: 'self_improvement',
+  hiit: 'fitness_center',
+  strength: 'sports_martial_arts',
+  skills: 'sports_gymnastics',
+  general: 'sports',
 }
 
 export const DISCIPLINE_GRADIENTS = {

@@ -238,9 +238,8 @@ const loadData = async () => {
 
 const startSession = (session) => {
   router.push({
-    name: 'user-train',
+    name: 'user-train-intro-session',
     params: { sessionId: session.id },
-    state: { sessionName: session.name || '' },
   })
 }
 

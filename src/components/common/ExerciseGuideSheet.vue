@@ -5,6 +5,14 @@
     @update:model-value="emit('update:modelValue', $event)"
   >
     <q-card class="guide-sheet">
+      <div
+        class="guide-sheet__handle-zone"
+        data-testid="sheet-handle"
+        @touchstart="onHandleTouchStart"
+        @touchend="onHandleTouchEnd"
+      >
+        <div class="guide-sheet__handle" />
+      </div>
       <q-btn
         flat
         round
@@ -16,14 +24,14 @@
         @click="emit('update:modelValue', false)"
       />
       <div class="guide-sheet__scroll">
-        <ExerciseGuideContent :exercise="exercise" :loading="loading" />
+        <ExerciseGuideMobile :exercise="exercise" :loading="loading" />
       </div>
     </q-card>
   </q-dialog>
 </template>
 
 <script setup>
-import ExerciseGuideContent from '@/components/common/ExerciseGuideContent.vue'
+import ExerciseGuideMobile from '@/components/mobile/ExerciseGuideMobile.vue'
 
 defineProps({
   modelValue: {
@@ -41,16 +49,55 @@ defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+
+// Cierre por gesto: deslizar el handle hacia abajo más allá del umbral cierra el panel
+const SWIPE_CLOSE_PX = 60
+let touchStartY = null
+
+const onHandleTouchStart = (event) => {
+  touchStartY = event.touches[0].clientY
+}
+
+const onHandleTouchEnd = (event) => {
+  if (touchStartY == null) return
+  const delta = event.changedTouches[0].clientY - touchStartY
+  touchStartY = null
+  if (delta > SWIPE_CLOSE_PX) emit('update:modelValue', false)
+}
 </script>
 
 <style scoped>
 .guide-sheet {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 640px;
-  max-height: 85vh;
-  background: linear-gradient(180deg, #0f1419 0%, #1a1f2e 100%);
+  /* Altura fija: cambiar de pestaña no mueve la modal; el contenido hace scroll dentro */
+  height: 85vh;
+  background: var(--surface-primary);
   border-radius: 20px 20px 0 0;
+}
+
+.guide-sheet__handle-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  touch-action: none;
+  cursor: grab;
+}
+
+.guide-sheet__handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .guide-sheet__close {
@@ -61,7 +108,7 @@ const emit = defineEmits(['update:modelValue'])
 }
 
 .guide-sheet__scroll {
-  max-height: 85vh;
+  flex: 1;
   overflow-y: auto;
   padding: 24px;
   padding-top: 56px;
