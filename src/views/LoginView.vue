@@ -57,7 +57,6 @@
           <!-- Mobile Logo -->
           <div class="mobile-brand">
             <img :src="logoUrl" alt="OverWorkout" class="mobile-logo" />
-            <h2>OverWorkout</h2>
           </div>
 
           <div class="form-header">
@@ -454,9 +453,7 @@ const handleLogin = async () => {
 }
 
 .mobile-logo {
-  width: 80px;
-  height: 80px;
-  margin-bottom: 16px;
+  width: 230px;
 }
 
 .mobile-brand h2 {
