@@ -6,12 +6,17 @@
  * @returns {string|null} Ruta pública de la imagen o null
  */
 const PROGRAM_IMAGES = {
-  'calistenia-master-v4': '/programs/calisthenia-master.png',
-  'false-grip-mastery': '/programs/false-grip.png',
-  'back-lever-mastery': '/programs/back-lever.png',
-  'flag-mastery': '/programs/human-flag.png',
-  'muscle-up-mastery': '/programs/muscle-up.png',
-  'front-lever-mastery': '/programs/front-lever.png',
+  'calistenia-master-v4': 'calisthenia-master.png',
+  'false-grip-mastery': 'false-grip.png',
+  'back-lever-mastery': 'back-lever.png',
+  'flag-mastery': 'human-flag.png',
+  'muscle-up-mastery': 'muscle-up.png',
+  'front-lever-mastery': 'front-lever.png',
 }
 
-export const getProgramImage = (slug) => PROGRAM_IMAGES[slug] || null
+export const getProgramImage = (slug) => {
+  const file = PROGRAM_IMAGES[slug]
+  if (!file) return null
+  // import.meta.env.BASE_URL respeta el `base` de Vite (p. ej. '/overworkout-front/')
+  return `${import.meta.env.BASE_URL}programs/${file}`
+}
