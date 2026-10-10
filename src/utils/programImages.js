@@ -7,6 +7,7 @@
  */
 const PROGRAM_IMAGES = {
   'calistenia-master-v4': 'calisthenia-master.png',
+  'crossfit-master': 'crossfit-master.png',
   'false-grip-mastery': 'false-grip.png',
   'back-lever-mastery': 'back-lever.png',
   'flag-mastery': 'human-flag.png',
