@@ -12,6 +12,12 @@ const PROGRAM_IMAGES = {
   'flag-mastery': 'human-flag.png',
   'muscle-up-mastery': 'muscle-up.png',
   'front-lever-mastery': 'front-lever.png',
+  'one-arm-pull-up-mastery': 'one-arm-pull-up.png',
+  'planche-mastery': 'planche.png',
+  'l-sit-press-mastery': 'l-sit-press.png',
+  'handstand-push-up-mastery': 'handstand-push-up.png',
+  'pierna-mastery': 'pierna.png',
+  'handstand-balance-mastery': 'handstand-balance.png',
 }
 
 export const getProgramImage = (slug) => {
