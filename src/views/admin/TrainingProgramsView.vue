@@ -184,7 +184,13 @@
           <div class="list-gradient" :style="{ background: getProgramGradient(program) }"></div>
           <div class="list-content">
             <div class="list-main">
-              <span class="list-icon">{{ getDisciplineIcon(program.discipline) }}</span>
+              <img
+                v-if="getListImage(program)"
+                :src="getListImage(program)"
+                :alt="program.name"
+                class="list-thumb"
+              />
+              <span v-else class="list-icon">{{ getDisciplineIcon(program.discipline) }}</span>
               <div class="list-info">
                 <h4>{{ program.name }}</h4>
                 <p>{{ truncateText(program.description, 80) }}</p>
@@ -326,6 +332,7 @@ import FilterPills from '@/components/common/FilterPills.vue'
 import FormDialog from '@/components/common/FormDialog.vue'
 import { ProgramCard } from '@/components/admin'
 import { programService } from '@/services'
+import { getProgramImage } from '@/utils/programImages'
 
 const $q = useQuasar()
 const router = useRouter()
@@ -420,6 +427,8 @@ const totalUsers = computed(() => programs.value.reduce((sum, p) => sum + (p.use
 const totalLevels = computed(() => programs.value.reduce((sum, p) => sum + (p.totalLevels || 0), 0))
 
 // Methods
+const getListImage = (program) => program.imageUrl || getProgramImage(program.slug)
+
 const getProgramGradient = (program) => {
   const colors = {
     calisthenics: 'linear-gradient(135deg, #ff8f38 0%, #ff6b6b 100%)',
@@ -698,6 +707,14 @@ onMounted(fetchPrograms)
   justify-content: center;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
+}
+
+.list-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
 }
 
 .list-info h4 {
