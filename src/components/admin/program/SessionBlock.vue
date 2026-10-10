@@ -48,7 +48,18 @@
         <div class="exercise-item__body">
           <div class="exercise-main">
             <div class="exercise-title">
-              <span class="exercise-name">{{ ex.name }}</span>
+              <button
+                v-if="ex.id"
+                type="button"
+                class="exercise-name exercise-name--link"
+                data-testid="exercise-guide-btn"
+                :aria-label="`Ver guía de ${ex.name}`"
+                @click="openGuide(ex.id)"
+              >
+                {{ ex.name }}
+                <q-icon name="info_outline" size="14px" class="guide-icon" />
+              </button>
+              <span v-else class="exercise-name">{{ ex.name }}</span>
               <span v-if="ex.id" class="exercise-id">#{{ ex.id }}</span>
             </div>
             <div class="exercise-badges">
@@ -98,13 +109,39 @@
       </span>
       <q-icon name="pause" size="16px" />
     </div>
+
+    <ExerciseGuideDialog v-model="guideOpen" :exercise="guideExercise" :loading="guideLoading" />
   </div>
 </template>
 
 <script setup>
+import { ref } from 'vue'
+import { exerciseService } from '@/services/exercises'
+import ExerciseGuideDialog from '@/components/common/ExerciseGuideDialog.vue'
+
 defineProps({
   block: { type: Object, required: true },
 })
+
+const guideOpen = ref(false)
+const guideExercise = ref(null)
+const guideLoading = ref(false)
+
+const openGuide = async (id) => {
+  if (!id) return
+
+  guideOpen.value = true
+  guideExercise.value = null
+  guideLoading.value = true
+
+  try {
+    guideExercise.value = await exerciseService.getById(id)
+  } catch {
+    guideExercise.value = null
+  } finally {
+    guideLoading.value = false
+  }
+}
 
 const searchVideo = (query) => {
   if (!query) return
@@ -274,6 +311,34 @@ const searchVideo = (query) => {
   font-weight: 600;
   color: #fff;
   line-height: 1.3;
+}
+
+.exercise-name--link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.exercise-name--link:hover {
+  color: #ff8f38;
+  text-decoration-color: #ff8f38;
+}
+
+.exercise-name--link .guide-icon {
+  color: #8b949e;
+  transition: color 0.2s ease;
+}
+
+.exercise-name--link:hover .guide-icon {
+  color: #ff8f38;
 }
 
 .exercise-id {
