@@ -3,7 +3,8 @@
     <div class="header-gradient" :style="{ background: gradient }">
       <q-btn flat round icon="arrow_back" class="back-btn" @click="$emit('back')" />
       <div class="header-content">
-        <div class="program-icon">{{ icon }}</div>
+        <img v-if="programImage" class="program-image" :src="programImage" :alt="program.name" />
+        <div v-else class="program-icon">{{ icon }}</div>
         <div class="program-info">
           <h1 class="program-title">
             {{ program.name }}
@@ -58,6 +59,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { getProgramImage } from '@/utils/programImages'
 
 const props = defineProps({
   program: { type: Object, required: true },
@@ -66,6 +68,8 @@ const props = defineProps({
 })
 
 defineEmits(['back', 'edit', 'duplicate', 'toggle-active', 'delete'])
+
+const programImage = computed(() => getProgramImage(props.program.slug))
 
 const programVersionBadge = computed(() => {
   const slug = props.program.slug || ''
@@ -116,6 +120,16 @@ const isV3 = computed(() => {
   align-items: flex-end;
   gap: 30px;
   width: 100%;
+}
+
+.program-image {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
 }
 
 .program-icon {
@@ -172,6 +186,11 @@ const isV3 = computed(() => {
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
+  }
+
+  .program-image {
+    width: 140px;
+    height: 140px;
   }
 
   .program-icon {
