@@ -28,7 +28,7 @@
         </button>
       </div>
 
-      <q-icon class="poster-card__icon" :name="cardIcon" size="80px" />
+      <q-icon v-if="!cardImage" class="poster-card__icon" :name="cardIcon" size="80px" />
 
       <div class="poster-card__bottom">
         <h3 class="poster-card__title">{{ item.name }}</h3>
@@ -55,6 +55,7 @@
 import { computed } from 'vue'
 import { getDisciplineGradient, getDisciplineIcon } from '@/constants/disciplines'
 import { POSTER_CARD_GRADIENTS, POSTER_CARD_ICONS } from '@/constants/posterCards'
+import { getProgramImage } from '@/utils/programImages'
 
 const props = defineProps({
   item: {
@@ -113,12 +114,14 @@ const cardIcon = computed(
   () => POSTER_CARD_ICONS[props.type] || getDisciplineIcon(props.item.discipline),
 )
 
+const cardImage = computed(() => props.item.imageUrl || getProgramImage(props.item.slug))
+
 const cardStyle = computed(() => {
   const gradient = POSTER_CARD_GRADIENTS[props.type] || getDisciplineGradient(props.item.discipline)
 
-  if (props.item.imageUrl) {
+  if (cardImage.value) {
     return {
-      backgroundImage: `url(${props.item.imageUrl}), ${gradient}`,
+      backgroundImage: `url(${cardImage.value}), ${gradient}`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
     }

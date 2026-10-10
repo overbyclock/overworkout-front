@@ -119,6 +119,7 @@ import { useProgramsStore } from '@/stores/programs'
 import { programService } from '@/services/programs'
 import { levelProgressService } from '@/services/levelProgress'
 import { getDisciplineGradient } from '@/constants/disciplines'
+import { getProgramImage } from '@/utils/programImages'
 
 const route = useRoute()
 const router = useRouter()
@@ -133,9 +134,10 @@ const error = ref('')
 
 const heroStyle = computed(() => {
   const gradient = getDisciplineGradient(program.value.discipline)
-  if (program.value.imageUrl) {
+  const image = program.value.imageUrl || getProgramImage(program.value.slug)
+  if (image) {
     return {
-      backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%), url(${program.value.imageUrl})`,
+      backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%), url(${image})`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
     }
