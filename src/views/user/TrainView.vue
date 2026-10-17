@@ -82,7 +82,7 @@
             @show-guide="openGuide"
           />
           <PlayerRestStep
-            v-else
+            v-else-if="store.currentStep.type === 'rest'"
             :key="store.currentStep.id"
             :step="store.currentStep"
             :next-step="store.nextStep"
@@ -91,6 +91,16 @@
             @back="handleBack"
             @show-guide="openGuide"
           />
+          <PlayerBenchmarkStep
+            v-else-if="store.currentStep.type === 'benchmark'"
+            :key="store.currentStep.id"
+            :step="store.currentStep"
+          />
+          <div v-else class="train-view__state" data-testid="unsupported-step">
+            <p class="mobile-body" style="text-align: center">
+              Este tipo de paso no está soportado todavía.
+            </p>
+          </div>
         </template>
 
         <div
@@ -148,6 +158,7 @@ import { useWakeLock } from '@/composables/useWakeLock'
 import { usePlayerSettings } from '@/composables/usePlayerSettings'
 import PlayerExerciseStep from '@/components/mobile/player/PlayerExerciseStep.vue'
 import PlayerRestStep from '@/components/mobile/player/PlayerRestStep.vue'
+import PlayerBenchmarkStep from '@/components/mobile/player/PlayerBenchmarkStep.vue'
 import PlayerSummary from '@/components/mobile/player/PlayerSummary.vue'
 import PlayerSessionOverview from '@/components/mobile/player/PlayerSessionOverview.vue'
 import ExerciseGuideSheet from '@/components/common/ExerciseGuideSheet.vue'

@@ -32,8 +32,12 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
   )
   const hasError = computed(() => !!error.value)
 
-  // Bloques v4 derivados de los pasos de ejercicio (los rests no llevan blockNumber;
-  // en v3 los ejercicios llevan blockNumber pero blockType a null → sin bloques)
+  // Bloques v4 derivados de los pasos de ejercicio y de benchmark (los rests no
+  // llevan blockNumber; en v3 los ejercicios llevan blockNumber pero blockType a
+  // null → sin bloques)
+  const isBlockStep = (step) =>
+    (step.type === 'exercise' || step.type === 'benchmark') && !!step.payload?.blockNumber
+
   const blocks = computed(() => {
     const byBlock = new Map()
     for (const s of steps.value) {
@@ -48,7 +52,7 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
           positions: [],
         })
       }
-      if (s.type === 'exercise') byBlock.get(n).positions.push(s.position)
+      if (isBlockStep(s)) byBlock.get(n).positions.push(s.position)
     }
     return [...byBlock.values()].sort((a, b) => a.number - b.number)
   })
@@ -66,11 +70,11 @@ export const useTrainingSessionStore = defineStore('trainingSession', () => {
     const preferNext = step?.payload?.reason === 'after_block'
 
     const nextExercise = steps.value.find(
-      (s) => s.position > currentPosition.value && s.type === 'exercise',
+      (s) => s.position > currentPosition.value && isBlockStep(s),
     )
     const prevExercise = [...steps.value]
       .reverse()
-      .find((s) => s.position < currentPosition.value && s.type === 'exercise')
+      .find((s) => s.position < currentPosition.value && isBlockStep(s))
 
     const anchor = preferNext ? (nextExercise ?? prevExercise) : (prevExercise ?? nextExercise)
     if (!anchor) return null

@@ -52,6 +52,8 @@ const currentKey = computed(() => {
   if (!step) return null
   if (step.type === 'exercise')
     return step.payload?.exerciseId ?? step.payload?.exerciseName ?? null
+  if (step.type === 'benchmark')
+    return `benchmark-${step.payload?.benchmarkId ?? step.payload?.name}`
   const nextName = step.payload?.nextExerciseName
   if (!nextName) return null
   const match = props.steps.find(
@@ -60,13 +62,26 @@ const currentKey = computed(() => {
   return match ? (match.payload?.exerciseId ?? nextName) : nextName
 })
 
+const FORMAT_LABELS = {
+  for_time: 'For Time',
+  amrap: 'AMRAP',
+  emom: 'EMOM',
+  tabata: 'Tabata',
+  chipper: 'Chipper',
+  ladder: 'Ladder',
+  interval_stations: 'Intervalos',
+}
+
+// Los pasos benchmark se muestran como un único ítem (el WOD completo) dentro
+// de su bloque, con el chip de su formato
 const blocks = computed(() => {
   const byBlock = new Map()
 
   for (const step of props.steps) {
-    if (step.type !== 'exercise') continue
-
     const payload = step.payload ?? {}
+    const isBenchmark = step.type === 'benchmark'
+    if (step.type !== 'exercise' && !isBenchmark) continue
+
     const blockNumber = payload.blockNumber ?? 0
     if (!byBlock.has(blockNumber)) {
       byBlock.set(blockNumber, {
@@ -77,12 +92,14 @@ const blocks = computed(() => {
     }
 
     const block = byBlock.get(blockNumber)
-    const key = payload.exerciseId ?? payload.exerciseName
+    const key = isBenchmark
+      ? `benchmark-${payload.benchmarkId ?? payload.name}`
+      : (payload.exerciseId ?? payload.exerciseName)
     if (!block.exercises.has(key)) {
       block.exercises.set(key, {
         key,
-        name: payload.exerciseName ?? 'Ejercicio',
-        dose: doseText(payload),
+        name: isBenchmark ? (payload.name ?? 'WOD') : (payload.exerciseName ?? 'Ejercicio'),
+        dose: isBenchmark ? (FORMAT_LABELS[payload.format] ?? 'WOD') : doseText(payload),
         pending: 0,
         positions: [],
       })
