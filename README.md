@@ -15,13 +15,13 @@ Panel de administración para gestión de entrenamientos fitness. Construido con
 ## Tech Stack
 
 | Tecnología | Versión |
-|------------|---------|
-| Vue | 3.5+ |
-| Vite | 7.0+ |
-| Quasar | 2.18+ |
-| Pinia | 3.0+ |
-| Vue Router | 4.5+ |
-| Vitest | 4.1+ |
+| ---------- | ------- |
+| Vue        | 3.5+    |
+| Vite       | 7.0+    |
+| Quasar     | 2.18+   |
+| Pinia      | 3.0+    |
+| Vue Router | 4.5+    |
+| Vitest     | 4.1+    |
 
 ## Estructura del Proyecto
 
@@ -53,7 +53,8 @@ npm run dev
 npm run build
 
 # Testing
-npm run test           # Ejecutar tests una vez
+npm run test           # Ejecutar tests con el pool estándar
+npm run test:local     # Ejecutar la misma suite en local con vmThreads
 npm run test:watch     # Ejecutar tests en modo watch
 npm run test:coverage  # Tests con cobertura
 
@@ -65,10 +66,12 @@ npm run format         # Prettier
 ## Configuración del Entorno
 
 ### Requisitos
+
 - Node.js: `^20.19.0 || >=22.12.0`
 - npm: Incluido con Node.js
 
 ### Variables de Entorno
+
 El proyecto espera el backend en `http://localhost:8000`. Configurable en `src/utils/constants.js`.
 
 ## Testing
@@ -77,7 +80,8 @@ El proyecto incluye Vitest para testing unitario y Playwright para E2E:
 
 ```bash
 # Unit tests
-npm run test              # 116 tests
+npm run test              # Pool estándar
+npm run test:local        # Suite local con vmThreads (mismo pool que CI)
 npm run test:watch        # Modo watch
 npm run test:coverage     # Cobertura
 
@@ -102,11 +106,13 @@ El proyecto incluye GitHub Actions configurado:
 ```
 
 Para activar el deploy:
+
 1. Ve a Settings → Pages → Source: GitHub Actions
 2. Edita `vite.config.js` y descomenta: `base: '/overworkout-front/'`
 3. Haz push a `main`
 
 ### Estructura de Tests
+
 ```
 src/
 ├── components/common/__tests__/    # Tests de componentes
@@ -117,6 +123,7 @@ src/
 ## Arquitectura
 
 ### Componentes Reutilizables
+
 - `PageHeader` - Header de página con breadcrumbs y acciones
 - `StatsCards` - Tarjetas de estadísticas
 - `SearchFilters` - Búsqueda y filtros
@@ -125,6 +132,7 @@ src/
 - `FilterPills` - Filtros visuales tipo pills
 
 ### Composables
+
 - `useCRUD` - Operaciones CRUD estándar
 - `useFilters` - Filtrado de listas con debounce
 - `usePagination` - Paginación de tablas
@@ -132,6 +140,7 @@ src/
 - `useSearch` - Búsqueda con debounce
 
 ### Stores (Pinia)
+
 - `auth` - Autenticación y sesión
 - `users` - Gestión de usuarios
 - `exercises` - Gestión de ejercicios
@@ -141,18 +150,21 @@ src/
 ## Estilos
 
 ### CSS Común
+
 Los estilos compartidos están en `src/assets/common-styles.css`:
+
 - Layouts de página (`.page-container`, `.page-content`)
 - Grids de formularios (`.form-grid`)
 - Contenedores de filtros (`.filters-container`)
 - Cards de estadísticas (`.stat-mini`)
 
 ### Variables CSS
+
 ```css
---color-primary: #ff8f38;      /* Naranja - brand */
---color-secondary: #212529;    /* Gris oscuro */
---color-accent: #38b2ac;       /* Turquesa */
---color-dark: #181c1f;         /* Fondo */
+--color-primary: #ff8f38; /* Naranja - brand */
+--color-secondary: #212529; /* Gris oscuro */
+--color-accent: #38b2ac; /* Turquesa */
+--color-dark: #181c1f; /* Fondo */
 ```
 
 ## Convenciones de Código

@@ -9,12 +9,14 @@ Este proyecto incluye pipelines de CI/CD con GitHub Actions.
 Se ejecuta en cada push a `main` o `develop`, y en cada Pull Request.
 
 **Qué hace:**
+
 1. ✅ Verifica el formato del código (ESLint + Prettier)
-2. ✅ Ejecuta los 116 tests unitarios
+2. ✅ Ejecuta la suite de Vitest con `npm test -- --pool=vmThreads`, manteniendo el aislamiento entre archivos
 3. ✅ Hace build de producción
 4. 📦 Guarda el build como artifact (descargable)
 
 **Para qué sirve:**
+
 - Detectar errores automáticamente antes de mergear
 - Asegurar que el código sigue los estándares del proyecto
 - Tener un build listo para descargar en cada commit
@@ -24,10 +26,12 @@ Se ejecuta en cada push a `main` o `develop`, y en cada Pull Request.
 Se ejecuta automáticamente cuando haces push a `main`.
 
 **Qué hace:**
+
 1. Construye el proyecto
 2. Lo sube a GitHub Pages automáticamente
 
 **Para qué sirve:**
+
 - Tu app estará siempre actualizada en: `https://[tu-usuario].github.io/overworkout-front`
 - Deploy automático con cada push a main
 
@@ -59,23 +63,25 @@ export default defineConfig({
 
 ## 🎯 Cuándo se ejecutan
 
-| Acción | CI (ci.yml) | Deploy (deploy.yml) |
-|--------|-------------|---------------------|
-| Push a `main` | ✅ | ✅ |
-| Push a `develop` | ✅ | ❌ |
-| Pull Request a `main` | ✅ | ❌ |
-| Manual (botón) | ❌ | ✅ |
+| Acción                | CI (ci.yml) | Deploy (deploy.yml) |
+| --------------------- | ----------- | ------------------- |
+| Push a `main`         | ✅          | ✅                  |
+| Push a `develop`      | ✅          | ❌                  |
+| Pull Request a `main` | ✅          | ❌                  |
+| Manual (botón)        | ❌          | ✅                  |
 
 ---
 
 ## 🔍 Cómo ver los resultados
 
 ### En el repo:
+
 1. Ve a la pestaña **Actions**
 2. Verás el historial de ejecuciones
 3. Clic en cualquiera para ver el log detallado
 
 ### Badges en el README:
+
 Añade esto a tu `README.md` para mostrar el estado:
 
 ```markdown
@@ -90,6 +96,7 @@ Añade esto a tu `README.md` para mostrar el estado:
 ### Ejecutar tests E2E en CI
 
 Descomenta la sección `e2e` en `ci.yml`. Ten en cuenta que:
+
 - Los tests E2E son más lentos (1-2 min extra)
 - Pueden ser "flaky" (fallos intermitentes)
 - Requieren más recursos
@@ -97,6 +104,7 @@ Descomenta la sección `e2e` en `ci.yml`. Ten en cuenta que:
 ### Desactivar deploy automático
 
 Si prefieres deploy manual:
+
 1. En `deploy.yml`, cambia `on.push.branches` a `[]`
 2. Solo se ejecutará con el botón "Run workflow"
 
@@ -120,6 +128,7 @@ Puedes añadir notificaciones a Discord/Slack al final del deploy:
 ### "Process completed with exit code 1"
 
 Mira los logs del job fallido:
+
 - Si es en el job `quality`: Revisa ESLint o Prettier
 - Si es en el job `test`: Algún test falla
 - Si es en el job `build`: Error de compilación
