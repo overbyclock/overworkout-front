@@ -135,8 +135,11 @@ npm run build
 # Preview production build
 npm run preview
 
-# Run tests
+# Run tests with the default Vitest pool
 npm run test
+
+# Run the same suite locally with vmThreads (same pool as CI)
+npm run test:local
 
 # Run tests in watch mode
 npm run test:watch
@@ -397,7 +400,8 @@ const message = extractErrorMessage(error)
 ### Test Commands
 
 ```bash
-npm run test           # Run once
+npm run test           # Run once with the default pool
+npm run test:local     # Run once with vmThreads
 npm run test:watch     # Watch mode
 npm run test:coverage  # With coverage
 ```

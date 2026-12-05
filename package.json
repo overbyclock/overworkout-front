@@ -13,6 +13,7 @@
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
     "test": "vitest run",
+    "test:local": "vitest run --pool=vmThreads",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
